@@ -71,7 +71,7 @@ window.KOIVIKKO_CONFIG = {
 
   // --- Pathway links (PRD 6.6) -----------------------------------------------
   // OCI donate page (confirmed 19 Nov 2026). Koivikko is listed there as "Koivikko Lifestyle Institute".
-  ociUrl: 'https://www.outpostcenters.org/en/oci-website/donate',
+  ociUrl: 'https://www.outpostcenters.org/en/oci-website/donate?ministry=370',
 
   // --- Campaign ---------------------------------------------------------------
   supporterGoal: 100,    // Q2: monthly-supporter goal for the progress bar. 0 or null hides the bar

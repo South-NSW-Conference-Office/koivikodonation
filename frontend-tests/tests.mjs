@@ -180,7 +180,7 @@ try {
     add('func', 'Thank-you without session shows generic thanks', await bs.eval(`return /on its way/.test(document.getElementById('gift').textContent)`));
     await bs.goto(BASE + '/oci.html', 2500);
     const oc = await bs.eval(`const g=document.getElementById('go'); return { href: g.href, blank: g.target, rel: g.rel, steps: document.querySelectorAll('.steps li').length, ministry: /Koivikko Lifestyle Institute/.test(document.body.textContent) }`);
-    add('func', 'OCI page links to OCI donate page in a new tab and names the ministry', oc.href === 'https://www.outpostcenters.org/en/oci-website/donate' && oc.blank === '_blank' && /noopener/.test(oc.rel) && oc.ministry, oc);
+    add('func', 'OCI page links to OCI donate page with Koivikko preselected (ministry=370) in a new tab and names the ministry', oc.href === 'https://www.outpostcenters.org/en/oci-website/donate?ministry=370' && oc.blank === '_blank' && /noopener/.test(oc.rel) && oc.ministry, oc);
     await bs.close();
   }
 

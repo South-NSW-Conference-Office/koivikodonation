@@ -4,7 +4,7 @@ const B = process.env.BASE || 'http://localhost:3001';
 const english = JSON.parse(readFileSync(new URL('./strings.json', import.meta.url), 'utf8'));
 const KEEP = new Set(['Koivikko', 'EN', 'FI', '€ EUR', 'A$ AUD', '$ USD', 'AU', 'US', 'Koivikko Elämäntapa Instituutti sr', 'IBAN', '— Emily', '— Veera',
   'koivikkolife@gmail.com', 'Koivikko Lifestyle Center', 'Terveyskoulukoti Oy', 'Rahankeräyslupa RA/2021/1553 (Poliisihallitus 16.11.2021)', 'Facebook', 'Instagram',
-  'WhatsApp', 'Koivikko Lifestyle Institute', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
+  'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
   'Australia', 'Finland', 'United States', 'Kenya', 'Philippines', 'Germany', 'New Zealand', 'United Kingdom', 'Give €25 monthly', 'English', 'Suomi']);
 const leftovers = `const EN = new Set(${JSON.stringify(english.filter((s) => !KEEP.has(s)))}); const out = [];
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
