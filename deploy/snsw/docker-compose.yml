@@ -6,7 +6,9 @@
 #
 # Front door: the shared nginx-proxy + acme-companion stack. It routes give.koivikko.org here and
 # issues the Let's Encrypt certificate (needs the DNS record give -> 107.155.65.229 first).
-# The container is a static nginx: no secrets, no database, no volumes.
+# The container is a static nginx: no database. Its one secret is team-link.conf next to this file
+# (README.md, "Finland"). Create that file BEFORE the first start: if it is missing, Docker makes a
+# folder with that name and nginx will not start.
 
 services:
   web:
@@ -23,6 +25,8 @@ services:
       - "8080"
     networks:
       - proxy
+    volumes:
+      - ./team-link.conf:/etc/nginx/private/team-link.conf:ro
     # Locked down: nothing in the container needs to write, run as root or gain privileges
     read_only: true
     tmpfs:

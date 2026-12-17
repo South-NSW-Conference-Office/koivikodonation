@@ -18,6 +18,10 @@ GitHub push (site/ or deploy/snsw/)
 | `Dockerfile` | nginx-unprivileged (non-root, port 8080) + `site/`. Drops `_headers` and the demo checkout. |
 | `site.conf` | Routes (`/`, `/en`, `/fi`, `/thank-you`, `/donate-cancelled`), caching, dot-file block, GET/HEAD only. |
 | `security-headers.conf` | Security headers on every response. Same as `site/_headers` minus HSTS (the proxy adds HSTS). |
+| `finland-ranges.conf` | Internet addresses in Finland and Åland. Made by `update-finland.mjs`. |
+| `unavailable.html` | The message visitors from Finland see. |
+| `team-link.conf` | Empty placeholder for the private link; the real one exists only on the server. |
+| `test-finland.sh` | Tests the Finland block in a built image (the workflow runs it too). |
 | `docker-compose.yml` | Goes to `/etc/site-pull/koivikko-give/` on the server. |
 | `../../.github/workflows/snsw-image.yml` | Builds and pushes the image. |
 | `../../.dockerignore` | Only `site/` and `deploy/snsw/` go into the build. |
@@ -43,6 +47,7 @@ docker network connect edge-koivikko <acme-companion container name>   # only if
 mkdir -p /etc/site-pull/koivikko-give
 cp docker-compose.yml /etc/site-pull/koivikko-give/docker-compose.yml   # this folder's file
 chown -R root:root /etc/site-pull/koivikko-give
+# create team-link.conf now: see "Finland" below
 site-pull koivikko-give        # first start now instead of waiting 2 minutes
 tail -n 3 /var/log/site-pull.log
 ```
@@ -62,6 +67,30 @@ The page still points at the **sandbox** backend and test Turnstile key. Switch 
 (`apiBase`, `turnstileSiteKey`), add the live backend to `connect-src` in the CSP `<meta>` of
 `index.html` and `thank-you.html`, bump the `?v=` numbers, deploy the live backend first
 (`ALLOWED_ORIGINS`, `SUCCESS_URL`, `CANCEL_URL` already say give.koivikko.org), then push the site.
+
+## Finland
+
+Koivikko may not raise money in Finland, so visitors connecting from there (Åland included) get only the
+message in `unavailable.html`, on every address (status 451). The donation backend separately refuses
+gifts from Finland, so the private link below is for viewing only.
+
+**The private link** lets the team in Mikkeli see the page: `https://give.koivikko.org/team/<secret>`.
+It remembers the browser for 6 months. The secrets are in `/etc/site-pull/koivikko-give/team-link.conf`,
+one per line. Never put one in this repository: it is public.
+
+```sh
+# New link (replaces the old one, which stops working at once, also in browsers that used it)
+cd /etc/site-pull/koivikko-give
+s=$(openssl rand -hex 16); echo "\"$s\" 1;" > team-link.conf
+chown 101:101 team-link.conf; chmod 400 team-link.conf   # 101 is the container's user
+docker restart koivikko-give; echo "https://give.koivikko.org/team/$s"
+
+# Switch it off
+: > team-link.conf; docker restart koivikko-give
+```
+
+**Addresses change hands.** Every few months run `node deploy/snsw/update-finland.mjs` and push the result.
+No list is perfect, and a VPN gets around it.
 
 ## Rollback
 

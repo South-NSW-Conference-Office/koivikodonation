@@ -12,13 +12,13 @@
 // thing kept is a cached, anonymous summary in KV for a few minutes.
 
 import Stripe from 'stripe';
-import { CURRENCIES, feeCents, monthStartSeconds, parseEcbRates } from './rules.js';
+import { BLOCKED_COUNTRIES, CURRENCIES, feeCents, monthStartSeconds, parseEcbRates } from './rules.js';
 
 // Marks everything this page creates, so other activity in the Foundation's
 // Stripe account is never counted.
 const SOURCE = 'koivikko-donate';
 
-// Gift limits and the card-fee rule live in rules.js.
+// Gift limits, blocked countries and the card-fee rule live in rules.js.
 
 // The counter and feed are served from a saved copy, so visitors never wait on
 // Stripe and a Stripe outage never blanks the page.
@@ -261,6 +261,13 @@ async function handleCheckout(request, env, cors) {
   if (!originAllowed(request, env)) return json({ error: 'forbidden' }, 403, cors);
 
   const body = await readJson(request);
+  // No gifts from Finland: neither the country the donor picked nor the one they
+  // are connecting from (set by Cloudflare, may be absent locally) may be blocked.
+  const chosenCountry = String(body.donorCountry || '').toUpperCase();
+  if ([chosenCountry, request.cf?.country].some((c) => BLOCKED_COUNTRIES.includes(c))) {
+    return json({ error: 'country_blocked' }, 403, cors);
+  }
+
   const currency = String(body.currency || '').toLowerCase();
   const limits = CURRENCIES[currency];
   if (!limits) return json({ error: 'invalid_currency' }, 400, cors);
@@ -294,7 +301,6 @@ async function handleCheckout(request, env, cors) {
     lang,
   };
   // The country shown is the one the donor picked on the page, not the card's.
-  const chosenCountry = String(body.donorCountry || '').toUpperCase();
   if (metadata.show_country === 'true' && /^[A-Z]{2}$/.test(chosenCountry)) metadata.donor_country = chosenCountry;
   // Campaign tags from the link the donor followed (?utm_source=... on the page),
   // so each gift in Stripe shows which email or ad brought it. Not personal data.

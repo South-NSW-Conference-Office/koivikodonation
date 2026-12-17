@@ -1,6 +1,7 @@
-// The money rules, in one place: gift limits, the card-fee rule and where a month starts.
-// The page has its own copy of the limits (config.js) and the fee rule (feeFor in app.js);
-// test/rules.test.js fails if either copy drifts from this file.
+// The money rules, in one place: gift limits, blocked countries, the card-fee rule and
+// where a month starts. The page has its own copy of the limits and blocked countries
+// (config.js) and the fee rule (feeFor in app.js); test/rules.test.js fails if a copy
+// drifts from this file.
 
 // Gift limits per currency, in whole units. PLACEHOLDERS - confirm with Kyle/Kevin (PRD Q5).
 export const CURRENCIES = {
@@ -8,6 +9,10 @@ export const CURRENCIES = {
   aud: { min: 3, max: 15000 },
   usd: { min: 2, max: 10000 },
 };
+
+// No gift can be started from these countries: Finland, and Åland (part of Finland
+// with its own country code).
+export const BLOCKED_COUNTRIES = ['FI', 'AX'];
 
 // "Cover card fees" is a percentage of the gift, rounded to the nearest 0.05,
 // with a 0.30 minimum. Values in cents.

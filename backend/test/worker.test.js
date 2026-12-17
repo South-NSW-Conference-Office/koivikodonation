@@ -18,16 +18,15 @@ const env = {
 };
 const ctx = { waitUntil() {} };
 
-async function call(path, body, origin = ORIGIN) {
-  const res = await worker.fetch(
-    new Request('https://api.example' + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
-    }),
-    env,
-    ctx,
-  );
+// `from` is the visitor's connection country, which Cloudflare puts on request.cf.
+async function call(path, body, origin = ORIGIN, from = null) {
+  const request = new Request('https://api.example' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+  if (from) request.cf = { country: from };
+  const res = await worker.fetch(request, env, ctx);
   return { status: res.status, data: await res.json() };
 }
 
@@ -97,6 +96,32 @@ test('write endpoints accept the local page on both localhost and 127.0.0.1', as
   }
   const stranger = await call('/checkout', { currency: 'EUR', giftAmount: 10 }, 'https://evil.example');
   assert.equal(stranger.status, 403);
+});
+
+const GIFT = { giftAmount: 25, currency: 'EUR', frequency: 'monthly' };
+
+test('a gift from Finland or Åland is refused before anything outside is called', async () => {
+  const asked = noOutsideCalls();
+  const refused = { status: 403, data: { error: 'country_blocked' } };
+  for (const donorCountry of ['FI', 'AX', 'fi']) {
+    assert.deepEqual(await call('/checkout', { ...GIFT, donorCountry }), refused, donorCountry);
+  }
+  // Picking another country does not help on a Finnish connection.
+  assert.deepEqual(await call('/checkout', { ...GIFT, donorCountry: 'DE' }, ORIGIN, 'FI'), refused);
+  assert.deepEqual(asked, []);
+});
+
+test('a gift from another country still gets a payment page', async () => {
+  const url = 'https://checkout.stripe.com/c/pay/cs_test_new';
+  fakeOutside({ '/v1/checkout/sessions': { id: 'cs_test_new', url } });
+  const r = await call('/checkout', { ...GIFT, donorCountry: 'DE' }, ORIGIN, 'DE');
+  assert.deepEqual(r, { status: 200, data: { url } });
+});
+
+test('a donor in Finland can still manage their gift', async () => {
+  noOutsideCalls();
+  const r = await call('/portal', {}, ORIGIN, 'FI');
+  assert.deepEqual(r, { status: 200, data: { url: LOGIN_URL, direct: false } });
 });
 
 test('wrangler.toml lists 127.0.0.1:3000 for the sandbox', () => {

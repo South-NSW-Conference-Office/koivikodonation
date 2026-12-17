@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import worker from '../src/index.js';
-import { CURRENCIES, feeCents, monthStartSeconds } from '../src/rules.js';
+import { BLOCKED_COUNTRIES, CURRENCIES, feeCents, monthStartSeconds } from '../src/rules.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -24,6 +24,10 @@ test('the page and the backend allow the same currencies and amounts', () => {
   for (const [code, { min, max }] of Object.entries(CURRENCIES)) {
     assert.deepEqual(page.limits[code.toUpperCase()], [min, max], code);
   }
+});
+
+test('the page and the backend block the same countries', () => {
+  assert.deepEqual([...pageConfig().blockedCountries].sort(), [...BLOCKED_COUNTRIES].sort());
 });
 
 test('the page and the backend use the same fee percentage', () => {

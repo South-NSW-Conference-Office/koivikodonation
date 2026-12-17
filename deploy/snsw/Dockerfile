@@ -8,6 +8,9 @@ FROM nginxinc/nginx-unprivileged:1.28-alpine
 
 COPY deploy/snsw/site.conf /etc/nginx/conf.d/default.conf
 COPY deploy/snsw/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY deploy/snsw/finland-ranges.conf /etc/nginx/snippets/finland-ranges.conf
+COPY deploy/snsw/team-link.conf /etc/nginx/private/team-link.conf
+COPY deploy/snsw/unavailable.html /usr/share/nginx/unavailable/unavailable.html
 COPY --chown=root:root site/ /usr/share/nginx/html/
 
 USER root

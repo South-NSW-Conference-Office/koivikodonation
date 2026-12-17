@@ -7,7 +7,7 @@ Koivikko Foundation's Stripe account. Stripe is the source of truth; nothing per
 
 | Endpoint | Used by | Notes |
 |---|---|---|
-| `POST /checkout` | Donate button | Body: `{ giftAmount, currency, frequency, coverFees, showCountry, donorCountry, lang, utm, attemptId, turnstileToken }`. `utm` is optional: `{ utm_source, utm_medium, utm_campaign, utm_content }` copied from the page's link tags, stored on the gift in Stripe. Returns `{ url }`; redirect the donor there. |
+| `POST /checkout` | Donate button | Body: `{ giftAmount, currency, frequency, coverFees, showCountry, donorCountry, lang, utm, attemptId, turnstileToken }`. `utm` is optional: `{ utm_source, utm_medium, utm_campaign, utm_content }` copied from the page's link tags, stored on the gift in Stripe. Returns `{ url }`; redirect the donor there. A gift from Finland returns `403 country_blocked` (see below). |
 | `GET /stats` | Counter | `{ activeMonthlyDonors, monthlyPledgedTotal, oneTimeThisMonth, combinedThisMonth, currency: "AUD", supporterGoal, updatedAt }` |
 | `GET /recent` | Pop-ups | `{ items: [{ country, countryName, amount, currency, frequency, minutesAgo }] }` |
 | `GET /session?session_id=cs_...` | Thank-you page | `{ paid, amount, giftAmount, feeAmount, currency, frequency }`. `amount` is what the donor was charged. |
@@ -22,6 +22,7 @@ Rules the front end should know:
 - `currency` is `EUR`, `AUD` or `USD` (any case). `frequency` is `monthly` or `one-time`.
 - The card-fee amount is recalculated on the server: `FEE_PERCENT`, rounded to 0.05, minimum 0.30 (`feeCents` in `src/rules.js`), the same rule as `feeFor` in the page's `app.js`. The counter counts the gift only.
 - Amount limits (`CURRENCIES` in `src/rules.js`) must match `limits` in the page's `config.js`, and `FEE_PERCENT` must match its `coverFeesRate`. `npm test` fails if the page and the backend disagree on limits or fees.
+- No gifts from Finland: `/checkout` refuses when the donor picked a blocked country or is connecting from one (`BLOCKED_COUNTRIES` in `src/rules.js`: FI, and AX for Åland). It must match `blockedCountries` in the page's `config.js`; `npm test` fails if they differ. Every other endpoint still works from Finland, so existing donors can cancel. This takes effect only after the Worker is deployed.
 - Errors come back as `{ error: "code" }`; the page turns the codes into sentences in `api.js`. A body over 10,000 characters returns `413 too_large`.
 - The counter total is in `COUNTER_CURRENCY` (AUD; set in `wrangler.toml`). Gifts are added up in EUR, then converted, all with the European Central Bank's daily reference rates (fetched at most twice a day). `FX_TO_EUR` is only the fallback if those cannot be fetched. Without a rate for `COUNTER_CURRENCY`, the counter stays in EUR and says so in `currency`.
 - The counter counts people, not gifts: one donor with two monthly gifts counts once (both amounts are added). A gift whose card failed stays counted while Stripe is still retrying it. "This month" follows Finnish time.

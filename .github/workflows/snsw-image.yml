@@ -71,6 +71,9 @@ jobs:
           docker logs kg 2>&1 | grep -iE "\[(emerg|alert|crit)\]" && exit 1 || true
           docker rm -f kg
 
+      - name: Visitors from Finland see only the message
+        run: deploy/snsw/test-finland.sh koivikko-give:ci
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
