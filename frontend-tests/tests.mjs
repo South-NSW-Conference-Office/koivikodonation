@@ -107,20 +107,6 @@ try {
     const ctas = await pg.eval(`return [...document.querySelectorAll('a[href="#give"]')].length`);
     add('func', 'All Donate CTAs anchor to #give', ctas >= 5, ctas + ' CTAs');
 
-    // AU dialog
-    const au = await pg.eval(`
-      document.querySelector('[data-open-au]').click(); const d = document.getElementById('auDialog'); const f = document.getElementById('auForm');
-      const errs = () => [...f.querySelectorAll('.field-error')].filter(e => !e.hidden).map(e => e.textContent);
-      const open1 = d.open; f.requestSubmit(); await new Promise(r=>setTimeout(r,200)); const errEmpty = errs();
-      f.name.value='Al'; f.email.value='not-an-email'; f.requestSubmit(); await new Promise(r=>setTimeout(r,200)); const errBad = errs();
-      d.close(); return { open1, errEmpty, errBad, closed: !d.open }`);
-    add('func', 'AU form validates empty/invalid email (messages under fields)', au.open1 && au.errEmpty.length === 2 && au.errBad.length === 1 && /valid email/.test(au.errBad[0]), au);
-    const hp = await pg.eval(`
-      const f = document.getElementById('auForm'); document.querySelector('[data-open-au]').click();
-      f.name.value='Bot'; f.email.value='bot@example.test'; f.leaveBlank.value='spam co'; f.requestSubmit(); await new Promise(r=>setTimeout(r,800));
-      const r = { done: !document.getElementById('auDone').hidden }; document.getElementById('auDialog').close(); return r`);
-    add('func', 'AU honeypot silently accepted (bots see success)', hp.done, hp);
-
     // FI language
     const fi = await pg.eval(`document.getElementById('langBtn').click(); return [...document.querySelectorAll('#langList [role=option]')].map(o => o.textContent.replace('✓','').trim())`);
     add('func', 'Language dropdown offers English and Suomi', JSON.stringify(fi) === JSON.stringify(['English', 'Suomi']), fi);
@@ -344,11 +330,11 @@ try {
     }
 
     await pg.eval(`window.pick = async (c) => { document.getElementById('changeCountry').click(); const sel=document.getElementById('countrySelect'); sel.value=c; await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); }); document.getElementById('countryForm').requestSubmit(); }; return 1`);
-    // AU suggests the family-trust pathway, US suggests OCI
+    // US suggests OCI, every other country suggests nothing
     const sug = await pg.eval(`const pick=async (c)=>{ document.getElementById('changeCountry').click(); const sel=document.getElementById('countrySelect'); sel.value=c; await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); }); document.getElementById('countryForm').requestSubmit();
-        return [...document.querySelectorAll('.is-suggested')].map(e => e.querySelector('[data-open-au]') || e.matches('[data-open-au]') ? 'AU' : 'US') };
+        return [...document.querySelectorAll('.is-suggested')].map(e => e.matches('[data-oci]') || e.querySelector('[data-oci]') ? 'US' : '?') };
       return { AU: await pick('AU'), US: await pick('US'), DE: await pick('DE') }`);
-    add('country', 'AU → family-trust suggested, US → OCI suggested, DE → none', sug.AU.length && sug.AU.every((x) => x === 'AU') && sug.US.length && sug.US.every((x) => x === 'US') && !sug.DE.length, sug);
+    add('country', 'US → OCI suggested, AU and DE → nothing suggested', !sug.AU.length && sug.US.length && sug.US.every((x) => x === 'US') && !sug.DE.length, sug);
 
     // pre-filled answer + Continue = one tap
     const chip = await pg.eval(`await pick('AU'); document.getElementById('changeCountry').click();
@@ -485,9 +471,6 @@ try {
     add('sec', 'Browser storage holds no personal data', misc.storage.every((k) => ['k_utm', 'k_mock_state_v1', 'k_country', 'k_lang', 'k_consent', 'k_demo'].includes(k)), misc.storage);
     const pii = await pg.eval(`return sessionStorage.getItem('k_mock_state_v1') || ''`);
     add('sec', 'Mock state has no names/emails', !/@|name/i.test(pii));
-    // AU form input length limits
-    const lim = await pg.eval(`return [...document.querySelectorAll('#auForm input, #auForm textarea')].filter(e=>!['company','leaveBlank'].includes(e.name)).map(e=>e.name+':'+(e.maxLength>0?e.maxLength:'none'))`);
-    add('sec', 'AU form fields have maxlength', lim.every((x) => !x.endsWith('none')), lim);
     // Clickjacking: can the page be framed?
     const fr = await pg.eval(`return await new Promise(res => { const f=document.createElement('iframe'); f.src='/'; f.onload=()=>{ try { res(!!f.contentDocument.body.innerHTML.length) } catch(e){ res('blocked') } }; document.body.appendChild(f); setTimeout(()=>res('timeout'),3000) })`);
     add('sec', 'Page refuses to be framed (clickjacking)', fr === 'blocked' || fr === 'timeout', fr === true ? 'frameable — needs X-Frame-Options / frame-ancestors header at hosting' : fr);

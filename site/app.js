@@ -104,7 +104,10 @@
 
   // Countries we may not raise money in (config.js blockedCountries: Finland)
   const BLOCKED = CFG.blockedCountries || [];
-  const isBlocked = (code) => BLOCKED.includes(String(code || '').toUpperCase());
+  // Connecting from Finland (visitor.js, answered by the server): giving is locked whatever country is picked,
+  // also for the team that opens the page with the private link
+  const IN_FINLAND = window.KOIVIKKO_IN_FINLAND === true;
+  const isBlocked = (code) => IN_FINLAND || BLOCKED.includes(String(code || '').toUpperCase());
   function fillBlockedNote(el) {
     const h = document.createElement('strong'); h.textContent = tr('blocked.title');
     const p = document.createElement('p'); p.textContent = tr('blocked.text');
@@ -138,8 +141,7 @@
     s.currency = cur; currencyEl.value = cur;
     $('#countryName').textContent = C.nameOf(code);
     $('#givingFrom').hidden = false;
-    // Point tax-receipt donors at the pathway made for them
-    $$('[data-open-au]').forEach((el) => (el.closest('.way') || el).classList.toggle('is-suggested', code === 'AU'));
+    // Point US donors at the pathway made for them
     $$('[data-oci]').forEach((el) => (el.closest('.way') || el).classList.toggle('is-suggested', code === 'US'));
     if (save) { C.save(code); track('country_select', { country: code, currency: cur, source }); }
     update();
@@ -198,7 +200,8 @@
 
   // Start-up: ?country=AU in an ad link → use it and skip the question; saved answer → reuse; else guess + ask
   const fromUrl = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
-  if (C.isValid(fromUrl)) applyCountry(fromUrl, { save: true, source: 'url' });
+  if (IN_FINLAND) { document.documentElement.classList.add('in-finland'); applyCountry('FI'); } // no popup, no other country
+  else if (C.isValid(fromUrl)) applyCountry(fromUrl, { save: true, source: 'url' });
   else if (C.saved()) applyCountry(C.saved());
   else {
     applyCountry(C.guess() || 'US');
@@ -589,44 +592,11 @@
     if (shown < MAX_TOASTS && !toastsDismissed) setTimeout(loop, T.minGapMs + Math.random() * (T.maxGapMs - T.minGapMs));
   }, T.firstDelayMs);
 
-  // ---------------------------------------------------------------- pathways (PRD 6.6)
-  const dlg = $('#auDialog');
-  // Enquiry form switched off (config.js familyTrustForm): the same buttons open an email instead
-  if (CFG.familyTrustForm === false) {
-    const mail = 'mailto:' + CFG.contactEmail + '?subject=' + encodeURIComponent($('#au-title').textContent.trim());
-    $$('[data-open-au]').forEach((b) => b.addEventListener('click', () => { track('au_trust_email_click'); location.href = mail; }));
-  }
-  if (CFG.familyTrustForm !== false) $$('[data-open-au]').forEach((b) => b.addEventListener('click', () => {
-    // A6: opening it again after a successful send gives a fresh, empty form
-    if (!$('#auDone').hidden) { $('#auForm').reset(); $('#auForm').hidden = false; $('#auDone').hidden = true; clearAuErrors(); if (spamWidget && window.turnstile) window.turnstile.reset(spamWidget); }
-    dlg.showModal(); $('input[name="name"]', dlg).focus(); loadSpamCheck();
-  }));
-  // A9: a clear message under each field that needs fixing
-  const AU_RULES = {
-    name: (v) => (v.length >= 2 ? '' : tr('field.nameRequired')),
-    email: (v) => (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) ? '' : tr('field.emailInvalid')),
-    phone: (v) => (!v || (/^[+()\d\s.-]+$/.test(v) && (v.match(/\d/g) || []).length >= 6 && (v.match(/\d/g) || []).length <= 20) ? '' : tr('field.phoneInvalid')),
-  };
-  function fieldError(input, message) {
-    let msg = input.parentElement.querySelector('.field-error');
-    if (!msg) { msg = document.createElement('span'); msg.className = 'field-error'; msg.id = 'au-' + input.name + '-err'; input.after(msg); }
-    msg.textContent = message; msg.hidden = !message;
-    input.setAttribute('aria-invalid', String(!!message));
-    if (message) input.setAttribute('aria-describedby', msg.id); else input.removeAttribute('aria-describedby');
-    return !message;
-  }
-  function checkAuField(input) { const rule = AU_RULES[input.name]; return rule ? fieldError(input, rule(input.value.trim())) : true; }
-  function clearAuErrors() { $$('#auForm input').forEach((i) => AU_RULES[i.name] && fieldError(i, '')); $('#auError').hidden = true; }
-  $$('#auForm input').forEach((i) => {
-    i.addEventListener('blur', () => { if (i.value.trim()) checkAuField(i); });
-    i.addEventListener('input', () => { if (i.getAttribute('aria-invalid') === 'true') checkAuField(i); });
-  });
-
-  // Spam check (Cloudflare Turnstile): loaded only when the enquiry form is opened
-  // and only if config.js has a site key. Its token is sent with the form.
-  // With spamCheckOnGift it also guards the gift button, which stops stolen-card testing.
-  let spamWidget = null; let giftWidget = null;
-  // The Turnstile script is loaded once and shared by the country popup, the enquiry form and the gift button
+  // ---------------------------------------------------------------- spam check on the gift
+  // Spam check (Cloudflare Turnstile): with spamCheckOnGift and a site key in config.js it guards
+  // the gift button, which stops stolen-card testing. Its token is sent with the gift.
+  let giftWidget = null;
+  // The Turnstile script is loaded once and shared by the country popup and the gift button
   let turnstileLoad = null;
   function loadTurnstile() {
     if (turnstileLoad) return turnstileLoad;
@@ -640,40 +610,9 @@
     });
     return turnstileLoad;
   }
-  function loadSpamCheck() {
-    if (!CFG.turnstileSiteKey || API.isMock || spamWidget !== null) return;
-    spamWidget = false; // loading
-    loadTurnstile().then((ts) => {
-      spamWidget = ts.render('#auSpamCheck', { sitekey: CFG.turnstileSiteKey, language: I18N.lang });
-      if (CFG.spamCheckOnGift) giftWidget = ts.render('#giftSpamCheck', { sitekey: CFG.turnstileSiteKey, language: I18N.lang });
-    }).catch(() => { spamWidget = null; });
+  if (CFG.spamCheckOnGift && CFG.turnstileSiteKey && !API.isMock) {
+    loadTurnstile().then((ts) => { giftWidget = ts.render('#giftSpamCheck', { sitekey: CFG.turnstileSiteKey, language: I18N.lang }); }).catch(() => {});
   }
-  if (CFG.spamCheckOnGift) loadSpamCheck();
-  $('#auForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formEl = e.target; const err = $('#auError'); err.hidden = true;
-    const sendBtn = formEl.querySelector('button[type="submit"]');
-    if (sendBtn.disabled) return; // A6: already sending
-    // A9: check every field first and put the cursor on the first one to fix
-    const bad = $$('input', formEl).filter((i) => AU_RULES[i.name] && !checkAuField(i));
-    if (bad.length) { bad[0].focus(); return; }
-    if (navigator.onLine === false) { err.textContent = tr('err.offline'); err.hidden = false; return; } // A10
-    const fd = Object.fromEntries(new FormData(formEl));
-    Object.keys(fd).forEach((k) => { if (typeof fd[k] === 'string') fd[k] = fd[k].trim(); });
-    const label = sendBtn.textContent;
-    sendBtn.disabled = true; sendBtn.setAttribute('aria-busy', 'true'); sendBtn.textContent = tr('au.sending');
-    try {
-      const { 'cf-turnstile-response': turnstileToken, ...fields } = fd;
-      await API.contact({ ...fields, turnstileToken, utm });
-      track('au_trust_enquiry');
-      formEl.hidden = true; $('#auDone').hidden = false;
-    } catch (ex) {
-      err.textContent = ex.message || tr('au.sendFail'); err.hidden = false;
-      if (spamWidget && window.turnstile) window.turnstile.reset(spamWidget); // a token works once
-    } finally {
-      sendBtn.disabled = false; sendBtn.removeAttribute('aria-busy'); sendBtn.textContent = label;
-    }
-  });
 
   // "Manage my gift": Stripe's own page for cancelling or changing the card
   $$('[data-manage]').forEach((b) => b.addEventListener('click', async () => {

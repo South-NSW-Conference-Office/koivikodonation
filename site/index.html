@@ -21,9 +21,9 @@
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/koivikko-autumn-1100.webp 1100w, assets/img/koivikko-autumn.webp 2240w" imagesizes="(min-width: 980px) 140vw, 100vw">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=16">
-  <link rel="stylesheet" href="styles.css?v=42">
-  <script src="lang/en.js?v=42"></script>
-  <script src="lang/fi.js?v=42"></script>
+  <link rel="stylesheet" href="styles.css?v=43">
+  <script src="lang/en.js?v=43"></script>
+  <script src="lang/fi.js?v=43"></script>
   <script src="i18n.js?v=23"></script>
   <script src="guard.js?v=22"></script>
   <script src="safe-mode.js?v=42"></script>
@@ -169,11 +169,6 @@
           <!-- Special pathways (PRD 1 + 6.6), visible right where people decide -->
           <div class="alt-paths">
             <p class="alt-title">Need a tax-deductible receipt?</p>
-            <button type="button" class="alt-path" data-open-au data-track="au_trust_enquiry_open">
-              <span class="cc" aria-hidden="true">AU</span>
-              <span class="alt-text"><strong>Australian family trust</strong><small>We’ll put you in touch with the North NSW Conference</small></span>
-              <span class="alt-arrow" aria-hidden="true">→</span>
-            </button>
             <a class="alt-path" data-oci href="oci.html" data-track="us_oci_click">
               <span class="cc" aria-hidden="true">US</span>
               <span class="alt-text"><strong>US tax receipt</strong><small>Give through OCI for a US tax deduction</small></span>
@@ -215,12 +210,12 @@
       </div>
     </section>
 
-    <!-- THREE WAYS TO GIVE (PRD 1, 6.6): Kyle's "three pathways" ---------------->
+    <!-- TWO WAYS TO GIVE (PRD 6.6). Family trust giving was taken out: the focus is monthly donors (Kyle and Levi, 17 Dec 2026) -->
     <section class="section ways" id="ways" aria-labelledby="ways-title">
       <div class="wrap">
-        <p class="eyebrow dark center">Three ways to give</p>
+        <p class="eyebrow dark center">Two ways to give</p>
         <h2 id="ways-title" class="center">Choose the way that works for you</h2>
-        <p class="center sub">Most supporters give by card. If you need a tax-deductible receipt in Australia or the US, we’ll send you to the right partner.</p>
+        <p class="center sub">Most supporters give by card. If you need a US tax receipt, we’ll send you to the right partner.</p>
         <div class="ways-grid">
           <article class="way way-main">
             <span class="way-tag">Most supporters</span>
@@ -231,12 +226,6 @@
           </article>
           <article class="way">
             <span class="way-flag" aria-hidden="true">2</span>
-            <h3>Australian residents: family trust distributions</h3>
-            <p>If you’re an Australian resident looking to give through family trust distributions, we’ll put you in touch with someone at the North New South Wales Conference.</p>
-            <button type="button" class="btn btn-outline" id="auBtn" data-open-au data-track="au_trust_enquiry_open">Put me in touch</button>
-          </article>
-          <article class="way">
-            <span class="way-flag" aria-hidden="true">3</span>
             <h3>US donors: US tax receipt</h3>
             <p>Donating from the USA and need a US tax receipt? You can give through OCI, which offers tax deductions for US donors.</p>
             <a class="btn btn-outline" data-oci href="oci.html" id="ociBtn" data-track="us_oci_click">Give via OCI <span aria-hidden="true">→</span></a>
@@ -256,7 +245,6 @@
             <p>Through the ARISE Finland discipleship program, health courses like Karpalo, plant-based cooking with KoKaRu and spiritual retreats like the Sabbatical, guests leave lighter, healthier and more hopeful.</p>
             <p><strong>Koivikko is a non-profit.</strong> To keep its doors open and its programs running, it needs a circle of regular supporters standing behind it. That is what this campaign is about — and why every monthly gift counts.</p>
           </div>
-          <!-- The ARISE Report 2026 (PDF) is linked here once the student in it has agreed to it being public -->
           <div class="highlight">
             <span class="highlight-num">107</span>
             <span class="highlight-text">Our greatest highlight: 3 years of the ARISE Finland program, with a total of 107 students from 18 countries!</span>
@@ -314,7 +302,7 @@
           </details>
           <details>
             <summary>Is my donation tax-deductible?</summary>
-            <p>Card donations are not tax-deductible by default. Australian family-trust donors can <a href="#ways">get in touch with the North NSW Conference</a>, and US donors can <a href="#ways">give via OCI</a> for a US tax receipt.</p>
+            <p>Card donations are not tax-deductible by default. US donors can <a href="#ways">give via OCI</a> for a US tax receipt.</p>
           </details>
           <details>
             <summary>Is the payment secure?</summary>
@@ -368,7 +356,6 @@
   <!-- Toasts (PRD 6.7) -->
   <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
-  <!-- AU family-trust dialog (PRD 6.6 Card A / FR-20) -->
   <!-- Country picker: sets the gift currency (Australia → AUD, Europe → EUR, rest of world → USD) -->
   <dialog id="countryDialog" class="country-dialog" aria-labelledby="country-title" aria-describedby="country-desc">
     <form method="dialog" class="dialog-close-form"><button class="x" aria-label="Close">×</button></form>
@@ -386,30 +373,10 @@
     </form>
   </dialog>
 
-  <dialog id="auDialog" aria-labelledby="au-title">
-    <form method="dialog" class="dialog-close-form"><button class="x" aria-label="Close">×</button></form>
-    <form id="auForm" novalidate>
-      <h2 id="au-title">Family trust giving (Australia)</h2>
-      <p>Leave your details and someone from the North New South Wales Conference will contact you about giving through your family trust.</p>
-      <label>Name <input name="name" autocomplete="name" required maxlength="100"></label>
-      <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-      <label>Phone <span class="opt">(optional)</span> <input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
-      <label>Message <span class="opt">(optional)</span> <textarea name="message" rows="3" maxlength="1000"></textarea></label>
-      <label class="hp" aria-hidden="true">Leave this empty <input name="leaveBlank" tabindex="-1" autocomplete="off"></label>
-      <div id="auSpamCheck"></div>
-      <p class="form-error" id="auError" role="alert" hidden></p>
-      <button class="btn btn-primary btn-block" type="submit">Send my details</button>
-    </form>
-    <div id="auDone" hidden class="done">
-      <h2>Thank you!</h2>
-      <p>We’ve passed your details on. Someone from the North NSW Conference will be in touch soon.</p>
-      <form method="dialog"><button class="btn btn-primary">Close</button></form>
-    </div>
-  </dialog>
-
-  <script src="config.js?v=42" defer></script>
-  <script src="api.js?v=42" defer></script>
+  <script src="visitor.js?v=1" defer></script>
+  <script src="config.js?v=43" defer></script>
+  <script src="api.js?v=43" defer></script>
   <script src="country.js?v=40" defer></script>
-  <script src="app.js?v=42" defer></script>
+  <script src="app.js?v=43" defer></script>
 </body>
 </html>

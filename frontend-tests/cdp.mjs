@@ -1,10 +1,9 @@
 // Minimal headless-Edge driver over the DevTools protocol (no dependencies).
 import { spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { existsSync } from 'node:fs';
 // Headless Chromium-family browser. Set BROWSER=/path/to/chrome to choose another one.
 const EDGE = process.env.BROWSER || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge',
@@ -15,13 +14,22 @@ export async function launch({ windowSize = '1366,860' } = {}) {
   const port = 9400 + Math.floor(Math.random() * 400);
   const prof = mkdtempSync(join(tmpdir(), 'edgetest-'));
   const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--disable-extensions', '--disable-component-extensions-with-background-pages', `--remote-debugging-port=${port}`,
-    `--user-data-dir=${prof}`, `--window-size=${windowSize}`, 'about:blank'], { stdio: 'ignore' });
+    `--user-data-dir=${prof}`, `--window-size=${windowSize}`, 'about:blank'], { stdio: 'ignore', detached: process.platform !== 'win32' });
   let targets;
   for (let i = 0; i < 60; i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.length) break; } catch {}
     await sleep(200);
   }
-  return { port, proc, close: () => proc.kill() };
+  // Each profile is about 60 MB: delete it, or a day of test runs fills the disk
+  const close = () => {
+    // Chrome's helper processes write for a moment after Chrome itself is gone: stop the whole group, then retry
+    try { if (process.platform === 'win32') proc.kill(); else process.kill(-proc.pid, 'SIGKILL'); } catch { /* already gone */ }
+    for (let i = 0; i < 50 && existsSync(prof); i++) {
+      try { rmSync(prof, { recursive: true, force: true }); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100); }
+    }
+  };
+  process.once('exit', close);
+  return { port, proc, prof, close };
 }
 
 export async function openPage(browser, { width = 1366, height = 860, mobile, initScript, fresh = false, country, real = false } = {}) {

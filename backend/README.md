@@ -12,7 +12,7 @@ Koivikko Foundation's Stripe account. Stripe is the source of truth; nothing per
 | `GET /recent` | Pop-ups | `{ items: [{ country, countryName, amount, currency, frequency, minutesAgo }] }` |
 | `GET /session?session_id=cs_...` | Thank-you page | `{ paid, amount, giftAmount, feeAmount, currency, frequency }`. `amount` is what the donor was charged. |
 | `POST /portal` | "Manage my gift" link | Body: `{ sessionId }` (optional). Returns `{ url, direct }`. With a monthly donor's session id from the last hour, `url` opens Stripe's customer portal for that donor. Otherwise `url` is Stripe's portal login page, where the donor enters their email and Stripe emails them a link. |
-| `POST /contact` | AU family-trust form | Body: `{ name, email, phone, message, leaveBlank, turnstileToken }` (`leaveBlank` is the hidden honeypot field; it is not named `company` because browsers autofill that). |
+| `POST /contact` | Nothing since 17 Dec 2026 (was the AU family-trust form) | Body: `{ name, email, phone, message, leaveBlank, turnstileToken }` (`leaveBlank` is the hidden honeypot field; it is not named `company` because browsers autofill that). |
 | `POST /stripe-webhook` | Stripe | Verifies the signature, then refreshes the cached counter. |
 
 Rules the front end should know:
@@ -197,8 +197,8 @@ The Worker refuses to run if a live key is used in the sandbox or a test key in 
 - Redeploy the backend: `npm run deploy:live`. The page deploys itself on every push to `main`.
 - Secrets set: `STRIPE_SECRET_KEY` (restricted `rk_live_` key: Checkout Sessions and Customer portal write;
   Subscriptions, Customers, Refunds, Payment disputes read), `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET_KEY`.
-  Not set: `RESEND_API_KEY`, `CONTACT_TO_EMAIL` (the family-trust form is switched off on the live site,
-  `familyTrustForm` in `site/config.js`; its buttons open an email instead).
+  Not set: `RESEND_API_KEY`, `CONTACT_TO_EMAIL` (only the family-trust form needed them; it was
+  taken off the page on 17 Dec 2026).
 - Stripe customer portal: `bpc_1UetnzAYwPZpnTlfS7QZJDio`, login link in `PORTAL_LOGIN_URL`.
 - Stripe settings checked 23 Nov 2026: receipts and refund emails on; expiring-card and failed-payment
   emails on, with a portal link; Smart Retries (4 tries / 3 weeks, then cancel); Radar risk controls active;

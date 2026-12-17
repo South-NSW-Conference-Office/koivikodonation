@@ -59,7 +59,6 @@ window.KOIVIKKO_LANG_EN = {
   'ago.days': '{n} days ago',
 
   // other buttons and messages
-  'au.sendFail': 'Could not send. Please try again.',
   'manage.unavailable': 'Not available right now. Please email us instead.',
 
   // messages from the server
@@ -67,12 +66,10 @@ window.KOIVIKKO_LANG_EN = {
   'api.generic': 'Something went wrong on our side.',
   'api.invalid_amount': 'That amount is outside what we can accept.',
   'api.invalid_currency': 'That currency is not available.',
-  'api.invalid_input': 'Please add your name and a valid email.',
   'api.rate_limited': 'Too many attempts. Please wait a minute.',
   'api.spam_check_failed': 'We could not confirm you are a person. Please tick the check again.',
   'api.country_blocked': 'Donations are currently unavailable from your location. Nothing was charged.',
   'api.too_large': 'That message is too long. Please shorten it.',
-  'api.email_failed': 'We could not send your message just now. What you typed is still here: please try again in a minute.',
 
   // thank-you page
   'ty.monthly': 'Your <strong>{amount} monthly</strong> gift makes you part of the circle keeping Koivikko going.',
@@ -96,10 +93,6 @@ window.KOIVIKKO_LANG_EN = {
   // safe-mode.js: part of the page didn't load (followed by "Refresh the page")
   'safe.note': 'Online giving is paused because part of this page didn’t load. Nothing was charged.',
   'safe.link': 'Refresh the page',
-  'au.sending': 'Sending…',
-  'field.nameRequired': 'Please enter your name.',
-  'field.emailInvalid': 'Please enter a valid email address, like name@example.com.',
-  'field.phoneInvalid': 'Please enter a valid phone number, or leave it empty.',
 
   // cookie consent banner (analytics.js)
   'consent.title': 'Cookies',

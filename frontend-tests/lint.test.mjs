@@ -30,7 +30,8 @@ R('The preview server knows the type of every published file', [...new Set(files
 // 3. Found: the new server refusal "country_blocked" had no wording, so donors would read "Something went wrong on our side".
 const words = (() => { const window = {}; for (const l of ['en', 'fi']) vm.runInNewContext(read(SITE, 'lang', `${l}.js`), { window }); return { en: window.KOIVIKKO_LANG_EN, fi: window.KOIVIKKO_LANG.fi.ui, page: window.KOIVIKKO_LANG.fi.static }; })();
 // A donor using the page normally never sees these, so the general message is enough
-const GENERAL = new Set(['forbidden', 'invalid_frequency', 'invalid_id', 'not_available', 'not_found', 'server_error']);
+// (invalid_input and email_failed belong to the family trust form, which is no longer on the page)
+const GENERAL = new Set(['invalid_input', 'email_failed', 'forbidden', 'invalid_frequency', 'invalid_id', 'not_available', 'not_found', 'server_error']);
 const messages = read(SITE, 'api.js').match(/const MESSAGES = \{([\s\S]*?)\n {2}\};/)[1];
 const codes = [...new Set([...read(ROOT, 'backend', 'src', 'index.js').matchAll(/error: ["'](\w+)["']/g)].map((m) => m[1]))].filter((c) => !GENERAL.has(c));
 R('Every refusal a donor can meet has its own words in English and Finnish',

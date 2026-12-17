@@ -86,6 +86,27 @@ try {
   r = await p.eval(`const vis = (q) => document.querySelector(q).offsetParent !== null; return { more: vis('#ledeMore'), button: vis('#ledeToggle') }`);
   R(r.more && !r.button, 'app.js missing: the intro is fully open, no dead "Read more" button', r); await p.close();
 
+  // Levi, 17 Dec: connecting from Finland (the server answers visitor.js), giving is locked whatever was chosen before
+  const inFinland = { initScript: `try { localStorage.setItem('k_country', 'AU') } catch (e) {} Object.defineProperty(window, 'KOIVIKKO_IN_FINLAND', { get: () => true, set() {} });` };
+  for (const q of ['?lang=en', '?lang=fi&country=AU', '?lang=en&gclid=x']) {
+    p = await openPage(b, inFinland); await p.goto(B + '/' + q, 2500);
+    r = await p.eval(`let calls = 0; const o = KoivikkoApi.checkout; KoivikkoApi.checkout = (...a) => { calls++; return o(...a); }; document.getElementById('donateForm').requestSubmit(); await new Promise(r => setTimeout(r, 500));
+      const vis = (s) => [...document.querySelectorAll(s)].some((e) => e.offsetParent !== null); return { note: vis('#blockedNote'), donate: vis('#donateBtn'), amounts: vis('#amounts'), currency: vis('#currency'), change: vis('#changeCountry'), oci: vis('[data-oci]'), popup: document.getElementById('countryDialog').open, calls, page: vis('#story-title') }`);
+    R(r.note && r.page && !r.donate && !r.amounts && !r.currency && !r.change && !r.oci && !r.popup && r.calls === 0, `In Finland (${q}): page can be read, no country, currency or other way to give`, r); await p.close();
+  }
+  // Family trust giving is gone from every page, in both languages (Kyle and Levi, 17 Dec)
+  for (const page of ['/', '/donate-cancelled.html', '/oci.html', '/thank-you.html']) for (const lang of ['en', 'fi']) {
+    p = await openPage(b, { country: 'AU' }); await p.goto(B + page + '?lang=' + lang, 1200);
+    r = await p.eval(`return document.body.textContent.match(/family.trust|trust distribution|perhesäätiö|North N(SW|ew South)/gi) || []`); R(!r.length, `${lang} ${page}: no family trust information`, r); await p.close();
+  }
+  // The human check still guards the gift now that the enquiry form, which loaded it too, is gone
+  p = await openPage(b, { real: true, country: 'DE', initScript: `const st = { render: (el) => { window.__rendered = (window.__rendered || []).concat(el); return 'w1'; }, getResponse: () => 'TOKEN-1', reset: () => { window.__reset = true; } };
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.src && n.src.includes('challenges.cloudflare.com')) { n.type = 'text/plain'; window.turnstile = st; setTimeout(() => window.koivikkoTurnstileReady(), 50); } }))).observe(document, { childList: true, subtree: true });
+    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.spamCheckOnGift = true; v.turnstileSiteKey = 'test'; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+  await p.goto(B + '/?lang=en', 2000);
+  r = await p.eval(`let body; KoivikkoApi.checkout = async (x) => { body = x; throw new Error('captured'); }; document.getElementById('donateForm').requestSubmit(); await new Promise(r => setTimeout(r, 400)); return { rendered: window.__rendered, token: body && body.turnstileToken, reset: !!window.__reset }`);
+  R(r.rendered && r.rendered.join() === '#giftSpamCheck' && r.token === 'TOKEN-1' && r.reset, 'Human check: shown at the gift form, its token goes with the gift, renewed after a failure', r); await p.close();
+
   // Found on 17 Dec: the new Finnish text pushed the bar's button 23px off a 320px screen. The bar is fixed, so page width checks never see it.
   for (const lang of ['en', 'fi']) for (const w of [320, 344, 360, 390]) {
     p = await openPage(b, { width: w, height: 760 }); await p.goto(B + '/?lang=' + lang, 1500);

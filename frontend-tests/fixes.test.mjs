@@ -99,36 +99,13 @@ try {
   R(/Still working/.test(r.slow) && /Nothing was charged/.test(r.err) && !r.link && r.btnEnabled, 'A10 slow then unreachable: "Still working…", then message, can retry', r);
   await p.close();
 
-  // A6 + A9: Australian form
-  p = await openPage(b, { initScript: RETURNING });
-  await p.goto(B + '/?lang=en', 3000);
-  r = await p.eval(`document.querySelector('[data-open-au]').click(); const f = document.getElementById('auForm'); f.requestSubmit(); await new Promise(r => setTimeout(r, 100));
-    const errs = [...f.querySelectorAll('.field-error')].filter(e => !e.hidden).map(e => e.textContent);
-    return { errs, focus: document.activeElement.name, nameInvalid: f.name.getAttribute('aria-invalid'), described: f.name.getAttribute('aria-describedby') }`);
-  R(r.errs.length === 2 && r.focus === 'name' && r.nameInvalid === 'true' && !!r.described, 'A9 AU form: messages under name + email, cursor on first field', r);
-  r = await p.eval(`const f = document.getElementById('auForm'); f.name.value = 'Jo'; f.email.value = 'jo@example'; f.phone.value = 'call me'; f.requestSubmit(); await new Promise(r => setTimeout(r, 100));
-    return [...f.querySelectorAll('.field-error')].filter(e => !e.hidden).map(e => e.textContent)`);
-  R(r.length === 2 && r.some((t) => /email/.test(t)) && r.some((t) => /phone/.test(t)), 'A9 AU form: bad email and bad phone each explained', r);
-  r = await p.eval(`let calls = 0; KoivikkoApi.contact = (x) => { calls++; window.__contact = x; return new Promise(r => setTimeout(() => r({ ok: true }), 600)); };
-    const f = document.getElementById('auForm'); f.name.value = '  Jo Smith  '; f.email.value = 'jo@example.com'; f.phone.value = '+61 400 123 456';
-    f.requestSubmit(); f.requestSubmit(); f.requestSubmit(); await new Promise(r => setTimeout(r, 100));
-    const btn = f.querySelector('button[type=submit]'); const during = { disabled: btn.disabled, text: btn.textContent };
-    await new Promise(r => setTimeout(r, 800));
-    return { calls, during, done: !document.getElementById('auDone').hidden, trimmed: window.__contact.name }`);
-  R(r.calls === 1 && r.during.disabled && /Sending/.test(r.during.text) && r.done && r.trimmed === 'Jo Smith', 'A6 AU form: locked while sending (3 clicks → 1 send), trimmed input', r);
-  r = await p.eval(`document.getElementById('auDialog').close(); document.querySelector('[data-open-au]').click();
-    const f = document.getElementById('auForm'); return { formShown: !f.hidden, doneHidden: document.getElementById('auDone').hidden, empty: f.name.value === '' && f.email.value === '', btn: f.querySelector('button[type=submit]').textContent }`);
-  R(r.formShown && r.doneHidden && r.empty && r.btn === 'Send my details', 'A6 AU form: reopening gives a fresh empty form', r);
-  await p.close();
-
   // Finnish wording of the new messages
   p = await openPage(b, { initScript: RETURNING });
   await p.goto(B + '/?lang=fi', 3000);
   r = await p.eval(`document.querySelectorAll('.amt')[5].click(); const o = document.getElementById('otherAmount'); o.value = 'abc'; o.dispatchEvent(new Event('input'));
     const fmtMsg = document.getElementById('otherError').textContent; o.value = '12,50'; o.dispatchEvent(new Event('input'));
-    document.querySelector('[data-open-au]').click(); document.getElementById('auForm').requestSubmit(); await new Promise(r => setTimeout(r, 100));
-    return { fmtMsg, label: document.getElementById('donateLabel').textContent, auErr: document.querySelector('#auForm .field-error').textContent }`);
-  R(/numerona/.test(r.fmtMsg) && /12,50/.test(r.label) && /Kirjoita nimesi/.test(r.auErr), 'Finnish: new messages translated, "12,50" accepted', r);
+    return { fmtMsg, label: document.getElementById('donateLabel').textContent }`);
+  R(/numerona/.test(r.fmtMsg) && /12,50/.test(r.label), 'Finnish: new messages translated, "12,50" accepted', r);
   if (p.log.exceptions.length) R(false, 'No JS errors', p.log.exceptions);
   await p.close();
 } catch (e) { console.error('RUNNER ERROR', e); fails++; } finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }

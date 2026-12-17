@@ -45,12 +45,10 @@
   const MESSAGES = {
     invalid_amount: 'That amount is outside what we can accept.',
     invalid_currency: 'That currency is not available.',
-    invalid_input: 'Please add your name and a valid email.',
     rate_limited: 'Too many attempts. Please wait a minute.',
     spam_check_failed: 'We could not confirm you are a person. Please tick the check again.',
     country_blocked: 'Donations are currently unavailable from your location. Nothing was charged.',
     too_large: 'That message is too long. Please shorten it.',
-    email_failed: 'We could not send your message just now. What you typed is still here: please try again in a minute.',
   };
 
   const real = {
@@ -58,7 +56,6 @@
     recent: () => http('/recent'),
     checkout: (body) => http('/checkout', { method: 'POST', body, timeoutMs: 30000 }),
     session: (id) => http('/session?session_id=' + encodeURIComponent(id)),
-    contact: (body) => http('/contact', { method: 'POST', body }),
     // Link to Stripe's page where a donor cancels or changes their card
     portal: (sessionId) => http('/portal', { method: 'POST', body: sessionId ? { sessionId } : {} }),
   };
@@ -121,11 +118,6 @@
       const x = store.get().sessions[id];
       return x ? delay({ amount: x.amount, giftAmount: x.giftAmount, feeAmount: x.feeAmount,
         currency: x.currency, frequency: x.frequency, donorCountry: x.donorCountry, paid: !!x.completed }) : fail('Not found');
-    },
-    contact(b) {
-      if (b.leaveBlank) return delay({ ok: true }); // honeypot
-      if (!b.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) return fail('Please add your name and a valid email.');
-      return delay({ ok: true }, 500);
     },
     portal: () => fail('Managing a gift is not part of the demo.'),
     // Demo only: stands in for the Stripe webhook after the fake checkout "succeeds"

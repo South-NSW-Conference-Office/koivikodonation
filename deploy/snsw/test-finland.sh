@@ -31,6 +31,10 @@ want "private link opens the page" "$(code $FI /team/$secret -c "$tmp/jar")" 302
 want "private link leads to /en" "$(curl -s -o /dev/null -D - -H "X-Forwarded-For: $FI" "$base/team/$secret" | grep -ci '^location: /en')" 1
 want "browser with the link" "$(code $FI /en -H "Cookie: koivikko_team=$secret")" 200
 want "browser with the link, script" "$(code $FI /app.js -H "Cookie: koivikko_team=$secret")" 200
+visitor() { curl -s -H "X-Forwarded-For: $1" "${@:2}" "$base/visitor.js"; }
+want "page knows: Finland, with the link" "$(visitor $FI -H "Cookie: koivikko_team=$secret" | grep -c 'IN_FINLAND = true')" 1
+want "page knows: elsewhere" "$(visitor 1.1.1.1 | grep -c 'IN_FINLAND = false')" 1
+want "that answer is a script, never cached" "$(curl -sI -H "X-Forwarded-For: $FI" -H "Cookie: koivikko_team=$secret" "$base/visitor.js" | grep -ciE '^(content-type: (application|text)/javascript|cache-control: no-store)')" 2
 want "made-up cookie" "$(code $FI /en -H 'Cookie: koivikko_team=1')" 451
 want "empty cookie" "$(code $FI /en -H 'Cookie: koivikko_team=')" 451
 : > "$tmp/team-link.conf"; docker restart "$name" >/dev/null

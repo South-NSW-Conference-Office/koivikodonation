@@ -72,7 +72,8 @@ The page still points at the **sandbox** backend and test Turnstile key. Switch 
 
 Koivikko may not raise money in Finland, so visitors connecting from there (Åland included) get only the
 message in `unavailable.html`, on every address (status 451). The donation backend separately refuses
-gifts from Finland, so the private link below is for viewing only.
+gifts from Finland. The private link below is for viewing only: the server tells the page the visitor is in
+Finland (`/visitor.js`), and the page then offers no country, currency or other way to give.
 
 **The private link** lets the team in Mikkeli see the page: `https://give.koivikko.org/team/<secret>`.
 It remembers the browser for 6 months. The secrets are in `/etc/site-pull/koivikko-give/team-link.conf`,
