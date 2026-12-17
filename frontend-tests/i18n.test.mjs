@@ -1,16 +1,15 @@
 import { launch, openPage, sleep } from './cdp.mjs';
-import { readFileSync } from 'node:fs';
 const B = process.env.BASE || 'http://localhost:3001';
-const english = JSON.parse(readFileSync(new URL('./strings.json', import.meta.url), 'utf8'));
-const KEEP = new Set(['Koivikko', 'EN', 'FI', '€ EUR', 'A$ AUD', '$ USD', 'AU', 'US', 'Koivikko Elämäntapa Instituutti sr', 'IBAN', '— Emily', '— Veera',
-  'koivikkolife@gmail.com', 'Koivikko Lifestyle Center', 'Terveyskoulukoti Oy', 'Rahankeräyslupa RA/2021/1553 (Poliisihallitus 16.11.2021)', 'Facebook', 'Instagram',
+const KEEP = new Set(['Koivikko', 'EN', 'FI', '€ EUR', 'A$ AUD', '$ USD', 'AU', 'US', 'Koivikko Elämäntapa Instituutti sr', '— Emily', '— Mandi',
+  'koivikkolife@gmail.com', 'Koivikko Lifestyle Center', 'Terveyskoulukoti Oy', 'Facebook', 'Instagram',
   'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
   'Australia', 'Finland', 'United States', 'Kenya', 'Philippines', 'Germany', 'New Zealand', 'United Kingdom', 'Give €25 monthly', 'English', 'Suomi']);
-const leftovers = `const EN = new Set(${JSON.stringify(english.filter((s) => !KEEP.has(s)))}); const out = [];
+// Every text, label, alt and placeholder on the page as it stands (hidden parts included)
+const TEXTS = `const out = new Set(); const add = (v) => { v = (v || '').replace(/\\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(v)) out.add(v); };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { const n = w.currentNode; const v = n.nodeValue.replace(/\\s+/g,' ').trim(); if (v && EN.has(v) && !n.parentElement.closest('script,style,noscript')) out.push(v); }
-  document.querySelectorAll('[aria-label],[alt],[placeholder]').forEach(e => ['aria-label','alt','placeholder'].forEach(a => { const v = (e.getAttribute(a)||'').trim(); if (EN.has(v)) out.push(a + ': ' + v); }));
-  return out;`;
+  while (w.nextNode()) if (!w.currentNode.parentElement.closest('script,style,noscript,.toast')) add(w.currentNode.nodeValue);
+  document.querySelectorAll('[aria-label],[alt],[placeholder]').forEach((e) => ['aria-label', 'alt', 'placeholder'].forEach((a) => add(e.getAttribute(a))));
+  return [...out];`;
 const FRESH = `if (!sessionStorage.getItem('__f')) { try { localStorage.clear() } catch (e) {} sessionStorage.setItem('__f','1') }`;
 let fails = 0; const R = (ok, name, d = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`, typeof d === 'string' ? d : JSON.stringify(d)); };
 const AXE = await fetch('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js').then((r) => r.text());
@@ -19,8 +18,9 @@ try {
   // 1. Finnish: every page fully translated
   for (const page of ['/?demo=1', '/thank-you.html', '/donate-cancelled.html', '/oci.html', '/checkout-mock.html?session_id=x']) {
     const p = await openPage(b, { initScript: `try { sessionStorage.setItem('k_demo','1') } catch (e) {}` });
-    await p.goto(B + page + (page.includes('?') ? '&' : '?') + 'lang=fi', 3500);
-    const left = await p.eval(leftovers);
+    const textsIn = async (lang) => { await p.goto(B + page + (page.includes('?') ? '&' : '?') + 'lang=' + lang, 3500); return p.eval(TEXTS); };
+    const english = new Set((await textsIn('en')).filter((s) => !KEEP.has(s)));
+    const left = (await textsIn('fi')).filter((s) => english.has(s));
     const info = await p.eval(`return { lang: document.documentElement.lang, title: document.title, hidden: getComputedStyle(document.body).visibility }`);
     R(info.lang === 'fi' && !left.length && info.hidden === 'visible', `FI ${page}: no English left, page visible`, left.length ? left.slice(0, 8) : info.title);
     if (p.log.exceptions.length) R(false, `FI ${page}: no JS errors`, p.log.exceptions);
@@ -29,8 +29,8 @@ try {
   // 2. English untouched
   const e = await openPage(b);
   await e.goto(B + '/?demo=1&lang=en', 3000);
-  const en = await e.eval(`document.getElementById('countryDialog').close(); return { lang: document.documentElement.lang, h1: document.querySelector('h1').textContent.trim(), btn: document.getElementById('donateLabel').textContent, counter: document.querySelector('.counter-line').textContent.replace(/\\s+/g,' ').trim() }`);
-  R(en.lang === 'en' && en.h1 === 'Help keep Koivikko going.' && /^Give \$25 monthly$/.test(en.btn) && /people are pledging a combined A\$2,695/.test(en.counter), 'EN page unchanged', en);
+  const en = await e.eval(`document.getElementById('countryDialog').close(); return { lang: document.documentElement.lang, h1: document.querySelector('h1').textContent.trim(), btn: document.getElementById('donateLabel').textContent }`);
+  R(en.lang === 'en' && en.h1 === 'Help keep Koivikko going.' && /^Give \$25 monthly$/.test(en.btn), 'EN page unchanged', en);
   await e.close();
 
   // 3. Country popup + toasts + checkout flow in Finnish
@@ -99,4 +99,4 @@ try {
   await x.goto(B + '/?lang=fi', 2500);
   R(await x.eval(`return !window.__xss && !!document.querySelector('.toast')`), 'FI pop-up escapes hostile data (no XSS)');
   await x.close();
-} finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }
+} catch (e) { console.error('RUNNER ERROR', e); fails++; } finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }

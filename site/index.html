@@ -18,15 +18,15 @@
   <meta name="theme-color" content="#29322A">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com; connect-src 'self' http://localhost:8787 https://koivikko-donate-sandbox.koivikko-donate-backend.workers.dev https://koivikko-donate.koivikko-donate-backend.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com; frame-src https://challenges.cloudflare.com https://td.doubleclick.net; base-uri 'self'; form-action 'self'; object-src 'none'">
   <link rel="icon" href="assets/img/Koivikko.png">
-  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/aerial-800.webp 800w, assets/img/aerial.webp 1600w" imagesizes="100vw">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/koivikko-autumn-1100.webp 1100w, assets/img/koivikko-autumn.webp 2240w" imagesizes="(min-width: 980px) 140vw, 100vw">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=16">
-  <link rel="stylesheet" href="styles.css?v=30">
-  <script src="lang/en.js?v=30"></script>
-  <script src="lang/fi.js?v=31"></script>
+  <link rel="stylesheet" href="styles.css?v=42">
+  <script src="lang/en.js?v=42"></script>
+  <script src="lang/fi.js?v=42"></script>
   <script src="i18n.js?v=23"></script>
   <script src="guard.js?v=22"></script>
-  <script src="safe-mode.js?v=1"></script>
+  <script src="safe-mode.js?v=42"></script>
   <script src="analytics.js?v=26"></script>
 </head>
 <body>
@@ -51,17 +51,26 @@
     <!-- HERO ---------------------------------------------------------------->
     <section class="hero" aria-labelledby="hero-title">
       <picture class="hero-bg">
-        <source srcset="assets/img/aerial-800.webp 800w, assets/img/aerial.webp 1600w" sizes="100vw" type="image/webp">
-        <img src="assets/img/aerial.jpg" alt="Aerial view of Koivikko’s main building and red cottages surrounded by Finnish forest" fetchpriority="high">
+        <source srcset="assets/img/koivikko-autumn-1100.webp 1100w, assets/img/koivikko-autumn.webp 2240w" sizes="(min-width: 980px) 140vw, 100vw" type="image/webp">
+        <img src="assets/img/koivikko-autumn.jpg" alt="Aerial view of Koivikko in autumn, surrounded by golden forest and a lake" fetchpriority="high">
       </picture>
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Non-profit since 2019 · Mikkeli, Finland</p>
           <h1 id="hero-title"><span class="ph" data-q="Q2 headline">Help keep Koivikko going.</span></h1>
-          <p class="lede"><span class="ph" data-q="Q2 sub-headline">A place where people stop, renew and continue stronger — kept open by friends like you. A small monthly gift makes the biggest difference.</span></p>
+          <!-- Intro text from Levi, 16 Dec 2026. On phones only the first paragraph shows until "Read more" is pressed -->
+          <div class="lede">
+            <p>The project began in 2018 with a team that had a prayer and a vision. They secured a beautiful 83-acre property and started renovating. Over the past years, the developments have made it possible to host health and wellness programs for Finnish people. Though touted as the happiest country in the world, preventable lifestyle diseases are very common. We aim to help people taste “something better.”</p>
+            <div id="ledeMore" class="is-short">
+              <p>In addition to this, Koivikko operates an amazing discipleship program called “ARISE Finland.” Since it began in 2024, over 100 students from nearly 20 countries have attended the three-month program. The team loves providing an environment where everyone can rest, renew and continue stronger.</p>
+              <p>We also serve as the home base for the international media ministry “Word and Song,” known mostly for the program “Sabbath Singalong.” We run a 10-day Sabbatical retreat twice a year for those who need a break from the busyness of life and want to come closer to God.</p>
+              <p>Such an operation always has ongoing financial needs. Your donations help us do what we do: help people experience God’s healing love, one person at a time.</p>
+            </div>
+            <button type="button" class="btn-link lede-toggle" id="ledeToggle" aria-expanded="false" aria-controls="ledeMore">Read more</button>
+          </div>
 
-          <!-- LIVE COUNTER (PRD 6.3) — hidden until data loads; hidden quietly on error -->
-          <div class="counter is-loading" id="counter" aria-live="polite">
+          <!-- LIVE COUNTER: switched off (config.js showCounter), because gifts through OCI and the North NSW Conference can't be counted -->
+          <div class="counter is-loading" id="counter" aria-live="polite" hidden>
             <p class="counter-line">
               <strong class="num" data-count="donors">0</strong> <span id="peopleWord">people are</span> pledging a combined
               <strong class="num" data-count="total" data-money>€0</strong> this month towards the mission of Koivikko.
@@ -76,7 +85,7 @@
           </div>
 
           <ul class="hero-proof" aria-label="Why give with confidence">
-            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Registered fundraising permit</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Not-for-profit status</li>
             <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>Secure payment by Stripe</li>
             <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-6 7-7-1.4-1.4L11 13.2 8.4 10.6 7 12l4 4Z"/></svg>Cancel monthly gifts anytime</li>
           </ul>
@@ -138,6 +147,8 @@
               <span>Show my country (only) in the live supporter feed</span>
             </label>
 
+            <!-- Shown instead of the Donate button for countries in config.js blockedCountries (Finland) -->
+            <div class="blocked-note" id="blockedNote" role="status" hidden data-i18n-skip></div>
             <div id="giftSpamCheck"></div>
             <p class="form-error" id="formError" role="alert" hidden></p>
             <noscript><p class="form-error">Giving on this page needs JavaScript. Please switch it on in your browser and reload, or email us at koivikkolife@gmail.com.</p></noscript>
@@ -152,7 +163,7 @@
               <li>Card · Apple Pay · Google Pay</li>
             </ul>
 
-            <p class="fine">Donations go to Koivikko Elämäntapa Instituutti sr (Koivikko Foundation). Fundraising permit RA/2021/1553 (Poliisihallitus 16.11.2021).</p>
+            <p class="fine">Donations go to Koivikko Elämäntapa Instituutti sr (Koivikko Foundation).</p>
           </form>
 
           <!-- Special pathways (PRD 1 + 6.6), visible right where people decide -->
@@ -169,6 +180,37 @@
               <span class="alt-arrow" aria-hidden="true">→</span>
             </a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT YOU SUSTAIN ------------------------------------------------------->
+    <section class="section sustain" aria-labelledby="sustain-title">
+      <div class="wrap">
+        <p class="eyebrow dark center">Some of the ministries your gift helps make possible</p>
+        <h2 id="sustain-title" class="center">Your support sustains the whole mission</h2>
+        <div class="cards-3 ph" data-q="Q3 — what donations are used for">
+          <article class="tile">
+            <img src="assets/img/arise-class.jpg" alt="ARISE Finland students and team under autumn trees at Koivikko" loading="lazy">
+            <div class="tile-body">
+              <h3>ARISE Finland</h3>
+              <p>A three-month discipleship program that seeks to point young people to Jesus.</p>
+            </div>
+          </article>
+          <article class="tile">
+            <img src="assets/img/sabbatical-singing.jpg" alt="Singing together with guitar and piano at the Word and Song Sabbatical" loading="lazy">
+            <div class="tile-body">
+              <h3>Word and Song Sabbatical</h3>
+              <p>A 10-day retreat designed to bring rest to weary bodies, and peace to every anxious soul.</p>
+            </div>
+          </article>
+          <article class="tile">
+            <img src="assets/img/health-meal.jpg" alt="Guests sharing a fresh meal at Koivikko" loading="lazy">
+            <div class="tile-body">
+              <h3>Health programs</h3>
+              <p>Karpalo 5-day health courses, KoKaRu plant-based cooking and raw food courses that help people turn their health around.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -200,10 +242,6 @@
             <a class="btn btn-outline" data-oci href="oci.html" id="ociBtn" data-track="us_oci_click">Give via OCI <span aria-hidden="true">→</span></a>
           </article>
         </div>
-        <div class="bank-row">
-          <span><strong>Prefer a bank transfer?</strong> <span id="bankRecipient" data-i18n-skip translate="no">Koivikko Elämäntapa Instituutti sr</span></span>
-          <span>IBAN <code id="iban" translate="no">FI11 5271 0420 4946 51</code> <button type="button" class="copy" id="copyIban" aria-label="Copy IBAN">Copy</button></span>
-        </div>
       </div>
     </section>
 
@@ -212,15 +250,16 @@
       <div class="wrap story-grid">
         <div class="story-copy">
           <p class="eyebrow dark">Why your support matters now</p>
-          <h2 id="story-title">A quiet place that changes lives — and depends on its friends</h2>
+          <h2 id="story-title">A place that is changing lives — thanks to the ongoing generosity of people like you</h2>
           <div class="ph" data-q="Q1/Q3 story copy from Kevin’s email">
-            <p>Since 2019, Koivikko has welcomed people to 33 hectares of forest and lakeside just outside Mikkeli, Finland — to rest, learn healthier ways of living and rediscover what matters.</p>
-            <p>Through the ARISE Finland discipleship program, health courses like Karpalo, plant-based cooking with KoKaRu, sauna by the lake and simply time in nature, guests leave lighter, healthier and more hopeful.</p>
+            <p>Since 2019, Koivikko has welcomed hundreds of people to 33 hectares of forest and lakeside just outside Mikkeli, Finland — to rest, learn healthier ways of living, rediscover what matters and ultimately find their way to Jesus.</p>
+            <p>Through the ARISE Finland discipleship program, health courses like Karpalo, plant-based cooking with KoKaRu and spiritual retreats like the Sabbatical, guests leave lighter, healthier and more hopeful.</p>
             <p><strong>Koivikko is a non-profit.</strong> To keep its doors open and its programs running, it needs a circle of regular supporters standing behind it. That is what this campaign is about — and why every monthly gift counts.</p>
           </div>
+          <!-- The ARISE Report 2026 (PDF) is linked here once the student in it has agreed to it being public -->
           <div class="highlight">
             <span class="highlight-num">107</span>
-            <p>Our greatest highlight: 3 years of the ARISE Finland program, with a total of 107 students from 18 countries!</p>
+            <span class="highlight-text">Our greatest highlight: 3 years of the ARISE Finland program, with a total of 107 students from 18 countries!</span>
           </div>
           <a href="#give" class="btn btn-primary" data-track="donate_click" data-loc="story">Become a monthly supporter</a>
         </div>
@@ -228,39 +267,6 @@
           <img src="assets/img/lake-sunset.jpg" alt="" loading="lazy" class="c1">
           <img src="assets/img/cooking.jpg" alt="" loading="lazy" class="c2">
           <img src="assets/img/sauna.jpg" alt="" loading="lazy" class="c3">
-        </div>
-      </div>
-    </section>
-
-    <!-- WHAT YOU SUSTAIN ------------------------------------------------------->
-    <section class="section sustain" aria-labelledby="sustain-title">
-      <div class="wrap">
-        <p class="eyebrow dark center">What your gift helps keep going</p>
-        <h2 id="sustain-title" class="center">Your support sustains the whole mission</h2>
-        <div class="cards-3 ph" data-q="Q3 — what donations are used for">
-          <article class="tile">
-            <!-- STAND-IN PHOTO: replace with a real ARISE Finland photo from Kyle.
-                 Free Unsplash photo by Meredith Spencer: https://unsplash.com/photos/KXtTWJZgw8g (Unsplash License) -->
-            <img src="assets/img/arise-placeholder.jpg" alt="Young people reading the Bible together on the grass" loading="lazy" style="object-position: 50% 58%">
-            <div class="tile-body">
-              <h3>ARISE Finland</h3>
-              <p>A three-month discipleship program that seeks to point young people to Jesus.</p>
-            </div>
-          </article>
-          <article class="tile">
-            <img src="assets/img/lake.jpg" alt="Calm Finnish lake framed by forest" loading="lazy">
-            <div class="tile-body">
-              <h3>Word and Song Sabbatical</h3>
-              <p>A 10-day retreat designed to bring rest to weary bodies, and peace to every anxious soul.</p>
-            </div>
-          </article>
-          <article class="tile">
-            <img src="assets/img/food.jpg" alt="Colourful plant-based bowls" loading="lazy">
-            <div class="tile-body">
-              <h3>Health programs</h3>
-              <p>Karpalo 5-day health courses, KoKaRu plant-based cooking and raw food courses that help people turn their health around.</p>
-            </div>
-          </article>
         </div>
       </div>
     </section>
@@ -280,11 +286,11 @@
             <figcaption>— Leif &amp; Pia, Karpalo &amp; KoKaRu graduates</figcaption>
           </figure>
           <figure class="quote">
-            <blockquote>“Being in beautiful, peaceful nature has a calming effect … It’s also helped me in my health journey, giving me space to slow down, rest, and feel my best.”</blockquote>
-            <figcaption>— Veera</figcaption>
+            <blockquote>“Simply put, I learned that God is love. Many lies about God have been broken during ARISE. I am so thankful, because I have found Jesus.”</blockquote>
+            <figcaption>— Mandi</figcaption>
           </figure>
         </div>
-        <p class="center"><a href="#give" class="btn btn-gold" data-track="donate_click" data-loc="testimonials">Help more people find this</a></p>
+        <p class="center"><a href="#give" class="btn btn-gold" data-track="donate_click" data-loc="testimonials">Help more people experience this</a></p>
       </div>
     </section>
 
@@ -326,8 +332,8 @@
     <section class="final" aria-labelledby="final-title">
       <img src="assets/img/lake-sunset.jpg" alt="" loading="lazy" class="final-bg">
       <div class="wrap final-inner">
-        <h2 id="final-title">Be supporter <span id="nextNum" data-i18n-skip>#57</span></h2>
-        <p>Join the people keeping Koivikko’s doors open — every month.</p>
+        <h2 id="final-title">Be one of our monthly supporters</h2>
+        <p>Join the people keeping Koivikko running — every month.</p>
         <a href="#give" class="btn btn-gold btn-lg" data-track="donate_click" data-loc="final">Give monthly now</a>
       </div>
     </section>
@@ -341,14 +347,13 @@
       </div>
       <div>
         <p>Koivikko Elämäntapa Instituutti sr (Koivikko Foundation)<br>Terveyskoulukoti Oy</p>
-        <p>Rahankeräyslupa RA/2021/1553 (Poliisihallitus 16.11.2021)</p>
       </div>
       <div>
         <ul class="footer-links">
           <li><a href="https://koivikko.org/en">Visit koivikko.org</a></li>
           <li><a href="https://koivikko.org/en/policies/privacy-policy">Privacy Policy</a></li>
           <li><button type="button" class="btn-link footer-link" data-consent-settings hidden>Cookie settings</button></li>
-          <li><a href="https://www.facebook.com/koivikkolifestylecenter" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/koivikkolife" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.instagram.com/arise_finland/" rel="noopener">Instagram</a></li>
         </ul>
       </div>
     </div>
@@ -369,10 +374,11 @@
     <form method="dialog" class="dialog-close-form"><button class="x" aria-label="Close">×</button></form>
     <form id="countryForm" novalidate>
       <h2 id="country-title">Choose your country</h2>
-      <p id="country-desc">We’ll show your gift in your currency and point you to any tax-deductible option for your country.</p>
+      <p id="country-desc">We’ll show your gift in your currency and point you to any tax-deductible options for your country.</p>
       <label for="countrySelect" class="sr-only">Country</label>
       <select id="countrySelect" autocomplete="country"></select>
       <p class="country-cur" id="countryCur" aria-live="polite"></p>
+      <div class="blocked-note" id="countryBlocked" role="status" hidden data-i18n-skip></div>
       <!-- Cloudflare Turnstile human check (only when config.js spamCheckOnCountry is on) -->
       <div id="countrySpamCheck" class="spam-check" hidden></div>
       <p class="spam-hint" id="countrySpamHint" hidden aria-live="polite">Checking you’re a person. This usually takes a second.</p>
@@ -401,9 +407,9 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=33" defer></script>
-  <script src="api.js?v=28" defer></script>
-  <script src="country.js?v=20" defer></script>
-  <script src="app.js?v=32" defer></script>
+  <script src="config.js?v=42" defer></script>
+  <script src="api.js?v=42" defer></script>
+  <script src="country.js?v=40" defer></script>
+  <script src="app.js?v=42" defer></script>
 </body>
 </html>

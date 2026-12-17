@@ -8,7 +8,7 @@
     "deploy:sandbox": "wrangler deploy",
     "deploy:live": "wrangler deploy --env production",
     "deploy:site:sandbox": "wrangler deploy -c ../wrangler.site.toml",
-    "lint": "cd .. && eslint backend/src backend/test backend/eslint.config.js site",
+    "lint": "cd .. && eslint backend/src backend/test backend/eslint.config.js site && node frontend-tests/lint.test.mjs",
     "test": "node --test"
   },
   "dependencies": {

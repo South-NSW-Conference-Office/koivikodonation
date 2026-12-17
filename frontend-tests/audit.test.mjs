@@ -50,9 +50,9 @@ try {
   r = await p.eval(`const pick = async (c) => { document.getElementById('changeCountry').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('countrySelect').value = c; ${waitContinue} document.getElementById('countryForm').requestSubmit(); };
     await pick('AU'); const untouched = document.getElementById('curChangeNote').hidden;
     document.querySelectorAll('.amt')[5].click(); const o = document.getElementById('otherAmount'); o.value = '50'; o.dispatchEvent(new Event('input'));
-    await pick('FI'); const n = document.getElementById('curChangeNote');
+    await pick('FR'); const n = document.getElementById('curChangeNote');
     const shown = { hidden: n.hidden, text: n.textContent, label: document.getElementById('donateLabel').textContent };
-    await pick('DE'); const sameCurrency = n.hidden;   // FI → DE: both EUR, nothing changed
+    await pick('DE'); const sameCurrency = n.hidden;   // FR → DE: both EUR, nothing changed
     document.querySelectorAll('.amt')[1].click(); const afterPick = n.hidden;
     return { untouched, shown, sameCurrency, afterPick }`);
   R(r.untouched && !r.shown.hidden && /now in € EUR/.test(r.shown.text) && r.sameCurrency && r.afterPick, 'Fix 4: notice only when a chosen amount changes currency; disappears on the next choice', r);
@@ -99,4 +99,4 @@ try {
   r = await p.eval(`return { path: location.pathname, hash: location.hash, lang: document.documentElement.lang, form: !!document.getElementById('donateForm') }`);
   R(r.path.endsWith('index.html') && r.hash === '#give' && r.lang === 'fi' && r.form, '"Back to the donation page" opens the gift form, language kept', r);
   await p.close();
-} finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }
+} catch (e) { console.error('RUNNER ERROR', e); fails++; } finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }

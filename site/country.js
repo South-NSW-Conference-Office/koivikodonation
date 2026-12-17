@@ -31,7 +31,7 @@
   // Best guess for the pre-filled answer: time zone first (more reliable than "en-US",
   // which many browsers use worldwide), then the browser language's region.
   const TZ = {
-    'Europe/Helsinki': 'FI', 'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO', 'Europe/Copenhagen': 'DK', 'Europe/Berlin': 'DE',
+    'Europe/Helsinki': 'FI', 'Europe/Mariehamn': 'AX', 'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO', 'Europe/Copenhagen': 'DK', 'Europe/Berlin': 'DE',
     'Europe/London': 'GB', 'Europe/Dublin': 'IE', 'Europe/Paris': 'FR', 'Europe/Amsterdam': 'NL', 'Europe/Brussels': 'BE',
     'Europe/Zurich': 'CH', 'Europe/Vienna': 'AT', 'Europe/Rome': 'IT', 'Europe/Madrid': 'ES', 'Europe/Lisbon': 'PT',
     'Europe/Warsaw': 'PL', 'Europe/Prague': 'CZ', 'Europe/Budapest': 'HU', 'Europe/Bucharest': 'RO', 'Europe/Sofia': 'BG',
@@ -48,7 +48,7 @@
     if (TZ[tz]) return TZ[tz];
     const regions = (navigator.languages || [navigator.language || '']).map((l) => (l.split('-')[1] || '').toUpperCase());
     const fromLang = regions.find(isValid);
-    if (tz.startsWith('Europe/')) return fromLang && EUROPE.has(fromLang) ? fromLang : 'FI';
+    if (tz.startsWith('Europe/')) return fromLang && EUROPE.has(fromLang) ? fromLang : 'DE'; // never guess Finland: gifts from there are blocked
     if (tz.startsWith('America/') && (!fromLang || fromLang === 'US')) return 'US';
     return fromLang || null;
   }

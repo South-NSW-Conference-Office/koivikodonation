@@ -4,13 +4,15 @@
    If a key file (config.js, api.js, country.js or app.js) fails to load or stops with
    an error, the Donate button would otherwise do a plain form submit: the page just
    reloads and nothing is explained. Instead, giving is paused with a clear message,
-   a "Refresh the page" link and a link to the bank transfer details (which need no
-   scripts). app.js sets window.KoivikkoAppReady = true at the very end of a good start.
+   and a "Refresh the page" link. app.js sets window.KoivikkoAppReady = true at the very end of a good start.
    ============================================================================ */
 (() => {
   'use strict';
   const ready = () => window.KoivikkoAppReady === true;
   const t = (k, en) => { try { const I = window.KoivikkoI18n; const v = I ? I.t(k) : k; return v === k ? en : v; } catch { return en; } };
+
+  // Lets styles.css fold the intro on phones from the first moment; taken back if app.js never starts
+  document.documentElement.classList.add('js');
 
   // Until app.js is running, the Donate form never submits the old-fashioned way
   document.addEventListener('submit', (e) => {
@@ -19,6 +21,7 @@
 
   function safeMode() {
     const form = document.getElementById('donateForm');
+    if (!ready()) document.documentElement.classList.remove('js');
     if (!form || ready() || document.getElementById('safeModeNote')) return;
     const btn = document.getElementById('donateBtn');
     if (btn) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); }
@@ -28,9 +31,7 @@
     const refresh = document.createElement('a');
     refresh.href = location.pathname + location.search; refresh.id = 'safeModeRefresh';
     refresh.textContent = t('safe.link', 'Refresh the page');
-    const bank = document.createElement('a');
-    bank.href = '#ways'; bank.textContent = t('err.altBank', 'Or give by bank transfer instead');
-    note.append(refresh, '. ', bank);
+    note.append(refresh, '.');
     (btn || form).after(note);
     (window.dataLayer = window.dataLayer || []).push({ event: 'safe_mode', reason: 'scripts_missing' });
   }

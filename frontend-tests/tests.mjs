@@ -39,9 +39,9 @@ try {
 
     const counter = await pg.eval(`return { hidden: document.getElementById('counter').hidden,
       text: document.querySelector('.counter-line').textContent.replace(/\\s+/g,' ').trim(),
-      next: document.getElementById('nextNum').textContent, sticky: document.getElementById('stickyCount').textContent }`);
-    add('func', 'Counter shows final numbers in AUD, never 0', !counter.hidden && /^56 people .*A\$2,695/.test(counter.text), counter);
-    add('func', '"Be supporter #N" = donors + 1', counter.next === '#57', counter.next);
+      final: document.getElementById('final-title').textContent, sticky: document.getElementById('stickyCount').textContent }`);
+    add('func', 'Supporter counter is off, no numbers in the phone bar', counter.hidden && !/\d/.test(counter.sticky) && /monthly supporters/.test(counter.sticky), counter);
+    add('func', 'Closing section asks without a number', counter.final === 'Be one of our monthly supporters', counter.final);
 
     // Other-amount edge cases
     const cases = ['', '0', '1', '-5', '2', '1e3', '10000', '10001', '12.345', 'abc', '999999999999'];
@@ -139,7 +139,9 @@ try {
     await tp.close();
 
     // Counter hides quietly when the API fails (PRD 6.3)
-    const fp = await openPage(b, { initScript: `Object.defineProperty(window, 'KoivikkoApi', { configurable: true, set(v) {
+    // The counter is off by default (config.js showCounter): switch it on, or these checks could never fail
+    const COUNTER_ON = `Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.showCounter = true; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });`;
+    const fp = await openPage(b, { initScript: COUNTER_ON + `Object.defineProperty(window, 'KoivikkoApi', { configurable: true, set(v) {
         v.stats = () => Promise.reject(new Error('down')); v.recent = () => Promise.reject(new Error('down'));
         Object.defineProperty(window, 'KoivikkoApi', { value: v, writable: true }); } });` });
     await fp.goto(BASE + '/', 3000);
@@ -149,7 +151,7 @@ try {
     await fp.close();
 
     // Counter with 0 donors stays hidden
-    const zp = await openPage(b, { initScript: `Object.defineProperty(window, 'KoivikkoApi', { configurable: true, set(v) {
+    const zp = await openPage(b, { initScript: COUNTER_ON + `Object.defineProperty(window, 'KoivikkoApi', { configurable: true, set(v) {
         v.stats = async () => ({ activeMonthlyDonors: 0, monthlyPledgedTotal: 0, currency: 'EUR' });
         Object.defineProperty(window, 'KoivikkoApi', { value: v, writable: true }); } });` });
     await zp.goto(BASE + '/', 2500);
@@ -329,7 +331,7 @@ try {
     add('country', 'Form already has a currency behind the popup (never empty)', ['AUD', 'EUR', 'USD'].includes(first.currency), first.currency);
 
     // the agreed rule for a spread of countries, via the full list
-    const expect = { AU: 'AUD', FI: 'EUR', DE: 'EUR', GB: 'EUR', SE: 'EUR', NO: 'EUR', CH: 'EUR', US: 'USD', CA: 'USD', PH: 'USD',
+    const expect = { AU: 'AUD', DE: 'EUR', GB: 'EUR', SE: 'EUR', NO: 'EUR', CH: 'EUR', US: 'USD', CA: 'USD', PH: 'USD',
       NZ: 'USD', KE: 'USD', JP: 'USD', BR: 'USD', TR: 'USD', ZA: 'USD' };
     for (const [code, cur] of Object.entries(expect)) {
       const r = await pg.eval(`const d=document.getElementById('countryDialog'); if (!d.open) document.getElementById('changeCountry').click();
@@ -345,8 +347,8 @@ try {
     // AU suggests the family-trust pathway, US suggests OCI
     const sug = await pg.eval(`const pick=async (c)=>{ document.getElementById('changeCountry').click(); const sel=document.getElementById('countrySelect'); sel.value=c; await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); }); document.getElementById('countryForm').requestSubmit();
         return [...document.querySelectorAll('.is-suggested')].map(e => e.querySelector('[data-open-au]') || e.matches('[data-open-au]') ? 'AU' : 'US') };
-      return { AU: await pick('AU'), US: await pick('US'), FI: await pick('FI') }`);
-    add('country', 'AU → family-trust suggested, US → OCI suggested, FI → none', sug.AU.length && sug.AU.every((x) => x === 'AU') && sug.US.length && sug.US.every((x) => x === 'US') && !sug.FI.length, sug);
+      return { AU: await pick('AU'), US: await pick('US'), DE: await pick('DE') }`);
+    add('country', 'AU → family-trust suggested, US → OCI suggested, DE → none', sug.AU.length && sug.AU.every((x) => x === 'AU') && sug.US.length && sug.US.every((x) => x === 'US') && !sug.DE.length, sug);
 
     // pre-filled answer + Continue = one tap
     const chip = await pg.eval(`await pick('AU'); document.getElementById('changeCountry').click();
@@ -418,10 +420,10 @@ try {
         v.recent = async () => ({ items: [{ countryName: ${JSON.stringify(payload)}, amount: 5, currency: 'EUR', frequency: 'monthly', minutesAgo: 1 }] });
         v.stats = async () => ({ activeMonthlyDonors: '<img src=x onerror="window.__xss=(window.__xss||0)+1">', monthlyPledgedTotal: 10, currency: 'EUR' });
         Object.defineProperty(window, 'KoivikkoApi', { value: v, writable: true }); } });
-        addEventListener('DOMContentLoaded', () => { window.KOIVIKKO_CONFIG.toasts.firstDelayMs = 200; });` });
+        Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.showCounter = true; v.toasts = { ...v.toasts, firstDelayMs: 200 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
     await x1.goto(BASE + '/', 2500);
-    const r1 = await x1.eval(`return window.__xss || 0`);
-    add('sec', 'XSS: hostile API data in toast / sticky counter is not executed', !r1, `payload executed ${r1}x`);
+    const r1 = await x1.eval(`return { ran: window.__xss || 0, toast: /<img/.test(document.getElementById('toasts').textContent) }`);
+    add('sec', 'XSS: hostile API data in toast / sticky counter is shown as text, not executed', !r1.ran && r1.toast, r1);
     await x1.close();
 
     // 2. XSS via session data on checkout / thank-you

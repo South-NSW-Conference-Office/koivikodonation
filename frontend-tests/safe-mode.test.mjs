@@ -5,7 +5,7 @@ const B = process.env.BASE || 'http://localhost:3001';
 let fails = 0; const R = (ok, name, d = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`, typeof d === 'string' ? d : JSON.stringify(d)); };
 const STATE = `const n = document.getElementById('safeModeNote'); const btn = document.getElementById('donateBtn');
   return { note: n ? n.textContent : null, disabled: btn.disabled, refresh: !!document.getElementById('safeModeRefresh'),
-    bank: n ? [...n.querySelectorAll('a')].some(a => a.getAttribute('href') === '#ways') : false, iban: (document.getElementById('iban') || {}).textContent, ready: window.KoivikkoAppReady === true }`;
+    ready: window.KoivikkoAppReady === true }`;
 const b = await launch();
 try {
   // Normal start: no safe mode
@@ -15,14 +15,14 @@ try {
   R(r.ready && r.note === null && !r.disabled, 'Normal start: app ready, Donate enabled, no safe-mode message', r);
   await p.close();
 
-  // A key file fails to load → giving paused with a clear message, refresh link and bank transfer link
+  // A key file fails to load → giving paused with a clear message and refresh link
   for (const file of ['app.js', 'config.js', 'api.js', 'country.js']) {
     p = await openPage(b);
     await p.cmd('Network.setBlockedURLs', { urls: [`*/${file}*`] });
     await p.goto(B + '/?lang=en', 2500);
     r = await p.eval(STATE);
-    R(/paused/.test(r.note || '') && /Nothing was charged/.test(r.note) && r.disabled && r.refresh && r.bank && r.iban === 'FI11 5271 0420 4946 51',
-      `${file} missing: Donate paused, "Nothing was charged", refresh + bank transfer links, IBAN still shown`, r);
+    R(/paused/.test(r.note || '') && /Nothing was charged/.test(r.note) && r.disabled && r.refresh && !/bank/i.test(r.note),
+      `${file} missing: Donate paused, "Nothing was charged", refresh link`, r);
     if (file === 'app.js') {
       const before = await p.eval(`return location.href`);
       await p.eval(`document.getElementById('donateForm').requestSubmit ? document.getElementById('donateForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })) : 0; return 1`);
@@ -37,7 +37,7 @@ try {
   await p.cmd('Network.setBlockedURLs', { urls: ['*/app.js*'] });
   await p.goto(B + '/?lang=fi', 2500);
   r = await p.eval(STATE);
-  R(/tauolla/.test(r.note || '') && /Päivitä sivu/.test(r.note) && /tilisiirrolla/.test(r.note), 'Safe mode message in Finnish', r);
+  R(/tauolla/.test(r.note || '') && /Päivitä sivu/.test(r.note) && !/tilisiir/.test(r.note), 'Safe mode message in Finnish', r);
   await p.close();
 
   // security.txt

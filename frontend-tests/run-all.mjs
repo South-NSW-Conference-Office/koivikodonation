@@ -17,7 +17,8 @@ for (const [file, args] of sets) {
   const out = (r.stdout || '') + (r.stderr || '');
   log += `\n===== ${file}\n${out}`;
   const pass = (out.match(/^PASS/gm) || []).length; const fail = (out.match(/^FAIL/gm) || []).length;
-  const crashed = /RUNNER ERROR|Error: /.test(out) && !pass;
+  // A set that stops half-way or checks nothing is a failure, however many checks passed before that
+  const crashed = /RUNNER ERROR/.test(out) || !(pass + fail);
   total += pass + fail; failed += fail + (crashed ? 1 : 0);
   summary.push(`${fail || crashed ? 'FAIL' : 'ok  '}  ${file.padEnd(22)} ${pass} passed${fail ? `, ${fail} failed` : ''}${crashed ? ' (crashed)' : ''}`);
   console.log(fail || crashed ? `${fail} failed` : `${pass} passed`);

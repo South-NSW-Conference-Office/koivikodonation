@@ -102,10 +102,30 @@
   const cSel = $('#countrySelect');
   let country = null;
 
+  // Countries we may not raise money in (config.js blockedCountries: Finland)
+  const BLOCKED = CFG.blockedCountries || [];
+  const isBlocked = (code) => BLOCKED.includes(String(code || '').toUpperCase());
+  function fillBlockedNote(el) {
+    const h = document.createElement('strong'); h.textContent = tr('blocked.title');
+    const p = document.createElement('p'); p.textContent = tr('blocked.text');
+    el.replaceChildren(h, p);
+  }
+  fillBlockedNote($('#blockedNote')); fillBlockedNote($('#countryBlocked'));
+  // In the popup: show the message and stop "Continue" while a blocked country is selected
+  function showPopupCountry() {
+    const no = isBlocked(cSel.value);
+    $('#countryBlocked').hidden = !no; $('#countryCur').hidden = no; $('#countryContinue').hidden = no;
+    $('#countryCur').textContent = no ? '' : curLabel(cSel.value);
+  }
+
   function applyCountry(code, { save = false, source = 'guess' } = {}) {
     if (!C.isValid(code)) return;
     code = code.toUpperCase();
     country = code;
+    if (source === 'list') { // the donor's own choice replaces ?country= from the link, also after a reload
+      const u = new URL(location.href);
+      if (u.searchParams.has('country')) { u.searchParams.delete('country'); history.replaceState(history.state, '', u); }
+    }
     const cur = C.currencyFor(code);
     // Fix 4: the donor already chose an amount and the currency changes: say so, never change it silently
     const note = $('#curChangeNote');
@@ -137,7 +157,7 @@
     }
     // Pre-select the current or guessed country: most donors only need to press Continue
     cSel.value = country || C.guess() || 'US';
-    $('#countryCur').textContent = curLabel(cSel.value);
+    showPopupCountry();
     cDlg.showModal();
     cSel.focus();
     renderCountryCheck();
@@ -166,9 +186,12 @@
       });
     }).catch(unlock); // blocked by an ad blocker or offline: let them continue
   }
-  cSel.addEventListener('change', () => { $('#countryCur').textContent = curLabel(cSel.value); });
+  cSel.addEventListener('change', showPopupCountry);
+  // Finland chosen, then the popup closed with × or Esc: the choice still counts, so the gift form shows the message too.
+  // Finland only guessed is not a choice: it is not saved, so a visitor is free to give again once back home.
+  cDlg.addEventListener('close', () => { if (isBlocked(cSel.value) && cSel.value !== country) applyCountry(cSel.value, { save: true, source: 'list' }); });
   $('#countryForm').addEventListener('submit', (e) => {
-    e.preventDefault(); cDlg.close(); applyCountry(cSel.value, { save: true, source: 'list' });
+    e.preventDefault(); if (isBlocked(cSel.value)) return; cDlg.close(); applyCountry(cSel.value, { save: true, source: 'list' });
   });
   // Closing with × or Esc keeps the current (guessed) country, so the form is never left without a currency
   $('#changeCountry').addEventListener('click', openCountryDialog);
@@ -266,10 +289,11 @@
     $('#donateLabel').textContent = valid
       ? tr(monthly ? 'give.monthly' : 'give.once', { amount: fmt(total, s.currency, total % 1 ? 2 : 0) })
       : tr('give.choose');
-    const impIdx = s.other ? Math.min(4, Math.floor(a / 60)) : s.idx;
+    // The message belongs to the amount: the highest monthly preset that the gift reaches
+    const impIdx = Math.max(0, PRESETS.monthly[s.currency].filter((v) => v <= a).length - 1);
     const impKey = 'impact.' + impIdx; const impT = tr(impKey);
     const imp = impT === impKey ? IMPACT[impIdx] : impT; // English wording comes from config.js
-    $('#impact').innerHTML = valid ? trHtml(monthly ? 'impact.monthly' : 'impact.once', { amount: fmt(a, s.currency, a % 1 ? 2 : 0), impact: imp }) : '';
+    $('#impact').innerHTML = !valid ? '' : impIdx === 0 ? esc(imp) : trHtml(monthly ? 'impact.monthly' : 'impact.once', { amount: fmt(a, s.currency, a % 1 ? 2 : 0), impact: imp });
 
     // Monthly upsell when someone picks "Give once"
     const nudge = $('#nudge');
@@ -285,6 +309,8 @@
       }
     }
     $('#formError').hidden = true;
+    const blocked = isBlocked(country);
+    form.classList.toggle('is-blocked', blocked); $('#blockedNote').hidden = !blocked;
   }
 
   $$('input[name="frequency"]').forEach((r) => r.addEventListener('change', () => {
@@ -315,6 +341,7 @@
   let giving = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isBlocked(country)) { track('country_blocked', { to: country }); return; } // never opens checkout
     if (API.notConfigured || giving) return; // already opening checkout: never start a second one
     const a = amount();
     const err = $('#formError');
@@ -325,7 +352,7 @@
       return;
     }
     // A10: no connection: say so right away instead of waiting for a timeout
-    if (navigator.onLine === false) { showGiveError(tr('err.offline'), true); return; }
+    if (navigator.onLine === false) { showGiveError(tr('err.offline')); return; }
     const fee = $('#coverFees').checked ? feeFor(a) : 0;
     const body = {
       amount: Math.round((a + fee) * 100) / 100, frequency: s.frequency, currency: s.currency,
@@ -358,8 +385,8 @@
       clearTimeout(slowTimer);
       giving = false;
       btn.removeAttribute('aria-busy'); btn.disabled = false; update();
-      // A10: when the server could not be reached, offer the bank transfer as a way that always works
-      showGiveError(tr('err.nothingCharged', { message: ex.message }), !!ex.noAnswer);
+      // Refused for the visitor's location (Finland): trying again cannot help, so do not suggest it
+      showGiveError(ex.code === 'country_blocked' ? ex.message : tr('err.nothingCharged', { message: ex.message }));
       // Keep the id only when no answer came back (the call may still have arrived).
       // After an answered error, the next press is a fresh attempt.
       if (!ex.noAnswer) attempt = null;
@@ -367,15 +394,10 @@
     }
   });
   let attempt = null;
-  // Error under the gift button, optionally with a link to the bank transfer details (A10)
-  function showGiveError(message, offerBank) {
+  // Error under the gift button
+  function showGiveError(message) {
     const err = $('#formError');
     err.textContent = message;
-    if (offerBank) {
-      const a = document.createElement('a');
-      a.href = '#ways'; a.className = 'err-alt'; a.textContent = tr('err.altBank');
-      err.append(' ', a);
-    }
     err.hidden = false;
   }
   // A10: tell donors straight away when their connection drops, and when it is back
@@ -490,8 +512,6 @@
       setTimeout(() => { fill.style.width = pct + '%'; }, 120);
     } else $('#progressWrap').hidden = true;
     // Early on, do not advertise small numbers anywhere else either
-    $('#nextNum').hidden = early;
-    $('#nextNum').textContent = '#' + (n + 1);
     $('#stickyCount').innerHTML = early ? trHtml('sticky.early') : trHtml('sticky', { n });
     statsShown = true;
   }
@@ -499,9 +519,10 @@
     return API.stats().then((d) => showStats(d, first))
       .catch(() => { if (!statsShown) $('#counter').hidden = true; }); // hide quietly (PRD 6.3); keep last numbers on a failed refresh
   }
-  loadStats(true);
+  $('#stickyCount').innerHTML = trHtml('sticky.appeal');
+  if (CFG.showCounter) { $('#counter').hidden = false; loadStats(true); }
   const refreshEvery = Number(CFG.counterRefreshSeconds) || 0;
-  if (refreshEvery >= 15) setInterval(() => { if (!document.hidden) loadStats(false); }, refreshEvery * 1000);
+  if (CFG.showCounter && refreshEvery >= 15) setInterval(() => { if (!document.hidden) loadStats(false); }, refreshEvery * 1000);
 
   // ---------------------------------------------------------------- sticky mobile CTA
   // Shown only when neither the gift form nor the footer is on screen (one source of truth,
@@ -664,23 +685,14 @@
     } catch { b.textContent = tr('manage.unavailable'); }
   }));
   // US donors go to oci.html first (explains the designation step), which then links out to OCI.
-  // ---------------------------------------------------------------- bank details
-  // The true bank details live in config.js. The page shows them and Copy always copies
-  // the IBAN from config.js, never whatever is on screen, so an extension that alters
-  // the text cannot change what the donor pastes into their bank.
-  // (We do not watch the page for changes: browser translators and other honest
-  // extensions edit the text too, and a warning would scare real donors.)
-  const BANK = CFG.bank || { recipient: 'Koivikko Elämäntapa Instituutti sr', iban: 'FI11 5271 0420 4946 51' };
-  if ($('#iban')) $('#iban').textContent = BANK.iban;
-  if ($('#bankRecipient')) $('#bankRecipient').textContent = BANK.recipient;
-
-  document.addEventListener('click', async (e) => {
-    if (!e.target.closest('#copyIban')) return;
-    // Copy the trusted IBAN from config.js, never whatever is currently on screen
-    try { await navigator.clipboard.writeText(BANK.iban.replace(/\s/g, '')); $('#copyIban').textContent = tr('iban.copied'); }
-    catch { $('#copyIban').textContent = tr('iban.select'); }
-    track('iban_copy');
-    setTimeout(() => { $('#copyIban').textContent = tr('iban.copy'); }, 2000);
+  // ---------------------------------------------------------------- intro text on phones
+  // Small screens show the first paragraph and "Read more", so the gift form stays close to the top.
+  // It starts folded (index.html, styles.css), so the form does not jump when this script arrives.
+  const ledeMore = $('#ledeMore'); const ledeToggle = $('#ledeToggle');
+  ledeToggle.addEventListener('click', () => {
+    const open = ledeMore.classList.toggle('is-short') === false;
+    ledeToggle.setAttribute('aria-expanded', String(open));
+    ledeToggle.textContent = tr(open ? 'lede.less' : 'lede.more');
   });
   // Started without errors: tell safe-mode.js not to pause giving
   window.KoivikkoAppReady = true;

@@ -1,7 +1,7 @@
 import { launch, openPage, sleep } from './cdp.mjs';
 const B = process.env.BASE || 'http://localhost:3001';
 let fails = 0; const R = (ok, name, d = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`, typeof d === 'string' ? d : JSON.stringify(d)); };
-const CLEAN = `if (!sessionStorage.getItem('__f')) { try { localStorage.clear(); localStorage.setItem('k_country','FI') } catch (e) {} sessionStorage.setItem('__f','1') }`;
+const CLEAN = `if (!sessionStorage.getItem('__f')) { try { localStorage.clear(); localStorage.setItem('k_country','DE') } catch (e) {} sessionStorage.setItem('__f','1') }`;
 const DEMO = `try { sessionStorage.setItem('k_demo','1') } catch (e) {}`;
 const WITH_ID = `Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.analytics = { googleTagId: 'G-TEST1234', adsId: 'AW-99999999', adsConversion: 'AW-99999999/TestLabel', previewBannerInDemo: true };
   Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } }); window.__csp = []; addEventListener('securitypolicyviolation', e => __csp.push(e.violatedDirective + ' ' + e.blockedURI));`;
@@ -73,4 +73,4 @@ try {
     R(r.fits && !r.hScroll && r.open && r.stickyHidden && r.toastsAbove, `${w}px: banner fits, sticky bar and pop-ups kept clear`, r);
     await p.close();
   }
-} finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }
+} catch (e) { console.error('RUNNER ERROR', e); fails++; } finally { b.close(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(0); }

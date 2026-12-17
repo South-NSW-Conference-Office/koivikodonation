@@ -32,7 +32,11 @@
     }
     let data = null;
     try { data = await r.json(); } catch { /* empty body */ }
-    if (!r.ok) throw new Error((data && MESSAGES[data.error] && say('api.' + data.error, MESSAGES[data.error])) || say('api.generic', 'Something went wrong on our side.'));
+    if (!r.ok) {
+      const err = new Error((data && MESSAGES[data.error] && say('api.' + data.error, MESSAGES[data.error])) || say('api.generic', 'Something went wrong on our side.'));
+      err.code = data && data.error;
+      throw err;
+    }
     return data;
   }
   // The backend answers with short codes; these are the words the donor sees.
@@ -44,6 +48,7 @@
     invalid_input: 'Please add your name and a valid email.',
     rate_limited: 'Too many attempts. Please wait a minute.',
     spam_check_failed: 'We could not confirm you are a person. Please tick the check again.',
+    country_blocked: 'Donations are currently unavailable from your location. Nothing was charged.',
     too_large: 'That message is too long. Please shorten it.',
     email_failed: 'We could not send your message just now. What you typed is still here: please try again in a minute.',
   };

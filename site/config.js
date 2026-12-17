@@ -41,13 +41,6 @@ window.KOIVIKKO_CONFIG = {
   // its token expires after ~5 minutes, and it slows the page and adds a step before giving.
   spamCheckOnCountry: false,
 
-  // --- Bank transfer details --------------------------------------------------------
-  // The page shows these and the Copy button copies them. Keep index.html's fallback text
-  // (#bankRecipient, #iban) the same, for visitors whose browser blocks scripts.
-  bank: {
-    recipient: 'Koivikko Elämäntapa Instituutti sr',
-    iban: 'FI11 5271 0420 4946 51',
-  },
   // Contact email. Used by the family-trust buttons while the enquiry form is off (below).
   // The address shown elsewhere is written in the pages themselves (search for "mailto:").
   contactEmail: 'koivikkolife@gmail.com',
@@ -73,7 +66,17 @@ window.KOIVIKKO_CONFIG = {
   // OCI donate page (confirmed 19 Nov 2026). Koivikko is listed there as "Koivikko Lifestyle Institute".
   ociUrl: 'https://www.outpostcenters.org/en/oci-website/donate?ministry=370',
 
+  // --- Countries that can't give (Levi, 16 Dec 2026) -----------------------------
+  // Koivikko is not permitted to fundraise within Finland at this time. Choosing one of these shows
+  // "Donations from Finland" and stops the gift. FI = Finland, AX = Åland (part of Finland).
+  // The page can only go by the country the visitor chose: the host must also block visitors from
+  // Finland, and the backend must refuse donorCountry FI / AX (BLOCKED_COUNTRIES in backend/src/rules.js).
+  blockedCountries: ['FI', 'AX'],
+
   // --- Campaign ---------------------------------------------------------------
+  // Supporter counter (top of the page and phone bar). OFF since 17 Dec 2026: gifts through OCI and the
+  // North NSW Conference can't be counted, so the numbers would never be right. true = show it again.
+  showCounter: false,
   supporterGoal: 100,    // Q2: monthly-supporter goal for the progress bar. 0 or null hides the bar
   // Below this many monthly supporters, the counter says "Be one of our first 100 monthly supporters"
   // instead of showing small numbers ("2 people…"). Set to 1 to always show the numbers. (Content decision.)
@@ -103,12 +106,13 @@ window.KOIVIKKO_CONFIG = {
   limits: { EUR: [2, 10000], AUD: [3, 15000], USD: [2, 10000] },
   coverFeesRate: 0.03,   // "cover card fees" add-on (rounded to 0.05, min 0.30)
 
-  // Impact line shown under the amount buttons, one per preset (Q3)
+  // Message shown under the amount buttons (from Levi, 16 Dec 2026). One per monthly preset, smallest first.
+  // The first is a full sentence of its own; the others follow "€25 a month …".
   impact: [
-    'helps keep Koivikko’s doors open for guests seeking rest and renewal.',
-    'helps sustain health courses that change people’s lives.',
-    'helps care for the forest, lakefront and historic buildings.',
-    'helps carry the whole mission through the year ahead.',
+    'Thank you for your ongoing support of Koivikko and its mission!',
+    'helps us sustain the work that is changing lives.',
+    'helps to sustain the mission of Koivikko all year round.',
+    'helps to sustain and forward our mission.',
     'makes you a cornerstone supporter of Koivikko’s mission.',
   ],
 

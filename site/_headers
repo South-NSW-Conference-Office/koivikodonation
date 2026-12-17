@@ -11,7 +11,7 @@
 
 /*
   # Nobody may show the page inside a frame on another site (stops "clickjacking": a fake site
-  # laying its own buttons over our Donate / Copy IBAN buttons)
+  # laying its own buttons over our Donate button)
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   # Browsers must use the file type we send (a file can't be passed off as a script)

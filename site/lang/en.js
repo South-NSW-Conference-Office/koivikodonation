@@ -27,7 +27,15 @@ window.KOIVIKKO_LANG_EN = {
   'cur.EUR': '€ EUR (euros)',
   'cur.USD': '$ USD (US dollars)',
 
-  // live counter
+  'blocked.title': 'Donations from Finland',
+  'blocked.text': 'Thank you for your interest in supporting our work! Donations are currently unavailable in your selected location. We appreciate your understanding.',
+
+  // intro text on phones
+  'lede.more': 'Read more',
+  'lede.less': 'Read less',
+
+  // phone bar (no numbers), and live counter (only when config.js showCounter is on)
+  'sticky.appeal': 'Be one of our<br><strong>monthly supporters</strong>',
   'counter.people': 'people are',
   'counter.person': 'person is',
   'progress.of': '{n} of {goal}',
@@ -53,9 +61,6 @@ window.KOIVIKKO_LANG_EN = {
   // other buttons and messages
   'au.sendFail': 'Could not send. Please try again.',
   'manage.unavailable': 'Not available right now. Please email us instead.',
-  'iban.copy': 'Copy',
-  'iban.copied': 'Copied',
-  'iban.select': 'Select & copy',
 
   // messages from the server
   'api.noAnswer': 'We could not reach our server. Please check your connection.',
@@ -65,6 +70,7 @@ window.KOIVIKKO_LANG_EN = {
   'api.invalid_input': 'Please add your name and a valid email.',
   'api.rate_limited': 'Too many attempts. Please wait a minute.',
   'api.spam_check_failed': 'We could not confirm you are a person. Please tick the check again.',
+  'api.country_blocked': 'Donations are currently unavailable from your location. Nothing was charged.',
   'api.too_large': 'That message is too long. Please shorten it.',
   'api.email_failed': 'We could not send your message just now. What you typed is still here: please try again in a minute.',
 
@@ -86,9 +92,8 @@ window.KOIVIKKO_LANG_EN = {
   'give.slow': 'Still working… this is taking longer than usual',
   'err.amountFormat': 'Please type the amount as a number, for example 25 or 12.50.',
   'err.offline': 'You seem to be offline. Please check your connection and try again. Nothing was charged.',
-  'err.altBank': 'Or give by bank transfer instead',
-  'net.offline': 'You’re offline. Reconnect to give by card, or use the bank transfer details below.',
-  // safe-mode.js: part of the page didn't load (followed by "Refresh the page" and err.altBank)
+  'net.offline': 'You’re offline. Reconnect to the internet to give by card.',
+  // safe-mode.js: part of the page didn't load (followed by "Refresh the page")
   'safe.note': 'Online giving is paused because part of this page didn’t load. Nothing was charged.',
   'safe.link': 'Refresh the page',
   'au.sending': 'Sending…',

@@ -41,4 +41,4 @@ try {
   report(r.open && r.continueEnabled && !r.hint, 'Switched on, Turnstile blocked: Continue still unlocks, no stuck hint', r);
   exceptions.push(...p.log.exceptions); await p.close();
   report(!exceptions.length, 'No JS errors', exceptions);
-} finally { b.close(); console.log(fails ? `${fails} failed` : 'all passed'); process.exit(0); }
+} catch (e) { console.error('RUNNER ERROR', e); fails++; } finally { b.close(); console.log(fails ? `${fails} failed` : 'all passed'); process.exit(0); }

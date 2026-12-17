@@ -23,7 +23,7 @@ try {
   // still works on this computer
   p = await openPage(b, { real: true });
   await p.goto(B + '/?demo=1&lang=en', 3000);
-  R(await p.eval(`return KoivikkoApi.isMock && /56 people/.test(document.querySelector('.counter-line').textContent)`), 'Fix 1: ?demo=1 still works on localhost for reviews');
+  R(await p.eval(`return KoivikkoApi.isMock === true`), 'Fix 1: ?demo=1 still works on localhost for reviews');
   await p.close();
 
   // 2: no Google, no conversion in demo mode even with a tag id and consent
@@ -37,21 +37,11 @@ try {
   R(r.page.includes('thank-you') && !r.gtag && r.events === 0, 'Fix 2: demo gifts never load Google or send a conversion', r);
   await p.close();
 
-  // 4 (changed on purpose): config.js is the ONE place for the bank details. No second "pinned"
-  // copy in app.js: anything able to change config.js can change app.js too, and two copies
-  // could drift apart when the foundation changes account. So the page must simply show and
-  // copy exactly what config.js says, and never show a tamper warning (false alarms scared donors).
-  p = await openPage(b, { initScript: `window.__copied = null; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t; } } }); } catch (e) {}
-    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.bank = { recipient: 'New Account Holder', iban: 'FI00 1234 5600 0007 85' }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+  // 4: bank transfer removed (card through Stripe only): even a config.js that gains bank details shows none
+  p = await openPage(b, { initScript: `Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.bank = { recipient: 'Scam Ltd', iban: 'GB33 SCAM 0000 0000 0000 00' }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
   await p.goto(B + '/?lang=en', 3000);
-  r = await p.eval(`document.getElementById('copyIban').click(); await new Promise(r => setTimeout(r, 300));
-    return { shown: document.getElementById('iban').textContent, name: document.getElementById('bankRecipient').textContent, copied: window.__copied, notice: !!document.querySelector('.guard-note') }`);
-  R(r.shown === 'FI00 1234 5600 0007 85' && r.name === 'New Account Holder' && r.copied === 'FI0012345600000785' && !r.notice, 'Fix 4 (one source): the page shows and copies exactly the bank details in config.js, no warning', r);
-  await p.close();
-  p = await openPage(b);
-  await p.goto(B + '/?lang=en', 3000);
-  r = await p.eval(`return { shown: document.getElementById('iban').textContent, notice: !!document.querySelector('.guard-note')}`);
-  R(r.shown === 'FI11 5271 0420 4946 51' && !r.notice, 'Fix 4: normal config shows the real IBAN, no false alarm', r);
+  r = await p.eval(`return { iban: /IBAN|SCAM|FI11/.test(document.body.innerText), el: !!document.querySelector('#iban, #copyIban, .bank-row'), donate: !document.getElementById('donateBtn').disabled, notice: !!document.querySelector('.guard-note') }`);
+  R(!r.iban && !r.el && r.donate && !r.notice, 'Fix 4: no bank details shown, even if config.js gains some', r);
   await p.close();
 
   // 5: campaign tags cleaned and capped
