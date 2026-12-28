@@ -1,4 +1,4 @@
-// Levi's edits (16 Dec 2026): Finland, texts, photos, layout, no counts, no bank transfer.
+// Levi's edits (16 and 24 Dec 2026): Finland, texts, photos, layout, no counts, no bank transfer, Friends of Koivikko.
 import { launch, openPage } from './cdp.mjs';
 import { writeFileSync } from 'node:fs';
 const B = process.env.BASE || 'http://localhost:3001'; const SHOTS = process.env.SHOTS;
@@ -50,10 +50,9 @@ try {
     p = await openPage(b, { width: w, height: h, country: 'DE', initScript: `try { localStorage.setItem('k_country', 'DE') } catch (e) {}` }); await p.goto(B + '/?lang=' + lang, 2500);
     r = await p.eval(`const t = document.body.innerText; const vis = (s) => { const e = document.querySelector(s); return !!e && e.offsetParent !== null; };
       document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager'); await new Promise(r => setTimeout(r, 1200));
-      return { next: document.querySelector('.hero').nextElementSibling.className, counter: vis('#counter'), toggle: vis('#ledeToggle'), more: vis('#ledeMore'), hash: /#\\d+/.test(document.getElementById('final-title').textContent), bad: (document.documentElement.innerHTML.match(/IBAN|bank transfer|tilisiir|RA\\/2021|facebook\\.com|Veera/gi) || []),
+      return { next: document.querySelector('.hero').nextElementSibling.className, counter: vis('#counter'), hash: /#\\d+/.test(document.getElementById('final-title').textContent), bad: (document.documentElement.innerHTML.match(/IBAN|bank transfer|tilisiir|RA\\/2021|facebook\\.com|Veera/gi) || []),
         broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.src), hscroll: document.documentElement.scrollWidth > innerWidth, gap: Math.round(document.getElementById('give').getBoundingClientRect().top + scrollY), hero: document.querySelector('.hero').offsetHeight }`);
-    R(/sustain/.test(r.next) && !r.counter && !r.hash && !r.bad.length && !r.broken.length && !r.hscroll && (w < 980 ? r.toggle && !r.more : !r.toggle && r.more), `${lang} ${w}px: cards under the top section, no counts, no bank/permit/Facebook, intro fits`, r);
-    if (w < 980) { const m = await p.eval(`document.getElementById('ledeToggle').click(); const a = [document.getElementById('ledeMore').offsetParent !== null, document.getElementById('ledeToggle').textContent]; document.getElementById('ledeToggle').click(); return a`); R(m[0] && /less|vähemmän/.test(m[1]), `${lang}: "Read more" opens the full intro on phones`, m); }
+    R(/where/.test(r.next) && !r.counter && !r.hash && !r.bad.length && !r.broken.length && !r.hscroll, `${lang} ${w}px: cards under the top section, no counts, no bank/permit/Facebook`, r);
     await p.eval(`document.getElementById('toasts').remove(); scrollTo(0, 0); return 1`);
     if (SHOTS) { const H = await p.eval(`return document.documentElement.scrollHeight`); await p.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 768 }); await shot(p, `top-${lang}-${w}`); await shot(p, `full-${lang}-${w}`, { captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: H, scale: w < 980 ? 1 : 0.6 } }); }
     await p.close();
@@ -74,26 +73,36 @@ try {
     R(r.saved === pick && r.donate === want && r.note === !want && /utm_source=mail/.test(kept), `?country=${link}, then ${pick} chosen: the choice survives a reload, campaign tags kept`, { kept, r }); await p.close();
   }
 
-  // Found in review: on slow phones the whole intro was painted and then folded away, so the gift form jumped
+  // The gift form must not jump while the page loads on a slow phone
   for (const lang of ['en', 'fi']) {
     p = await openPage(b, { width: 390, height: 844, initScript: `window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });` });
     await p.cmd('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 });
     await p.goto(B + '/?lang=' + lang, 2500); r = await p.eval(`return Math.round(window.__cls * 1000) / 1000`);
     R(r < 0.1, `${lang}: the page does not jump while loading on a slow phone (layout shift under 0.1)`, r); await p.close();
   }
-  // If app.js does not load, nothing can open the intro: it must be fully open, without a dead button
-  p = await openPage(b, { width: 390, height: 844 }); await p.cmd('Network.setBlockedURLs', { urls: ['*/app.js*'] }); await p.goto(B + '/?lang=en', 1500);
-  r = await p.eval(`const vis = (q) => document.querySelector(q).offsetParent !== null; return { more: vis('#ledeMore'), button: vis('#ledeToggle') }`);
-  R(r.more && !r.button, 'app.js missing: the intro is fully open, no dead "Read more" button', r); await p.close();
-
   // Levi, 17 Dec: connecting from Finland (the server answers visitor.js), giving is locked whatever was chosen before
   const inFinland = { initScript: `try { localStorage.setItem('k_country', 'AU') } catch (e) {} Object.defineProperty(window, 'KOIVIKKO_IN_FINLAND', { get: () => true, set() {} });` };
   for (const q of ['?lang=en', '?lang=fi&country=AU', '?lang=en&gclid=x']) {
     p = await openPage(b, inFinland); await p.goto(B + '/' + q, 2500);
     r = await p.eval(`let calls = 0; const o = KoivikkoApi.checkout; KoivikkoApi.checkout = (...a) => { calls++; return o(...a); }; document.getElementById('donateForm').requestSubmit(); await new Promise(r => setTimeout(r, 500));
-      const vis = (s) => [...document.querySelectorAll(s)].some((e) => e.offsetParent !== null); return { note: vis('#blockedNote'), donate: vis('#donateBtn'), amounts: vis('#amounts'), currency: vis('#currency'), change: vis('#changeCountry'), oci: vis('[data-oci]'), popup: document.getElementById('countryDialog').open, calls, page: vis('#story-title') }`);
-    R(r.note && r.page && !r.donate && !r.amounts && !r.currency && !r.change && !r.oci && !r.popup && r.calls === 0, `In Finland (${q}): page can be read, no country, currency or other way to give`, r); await p.close();
+      const vis = (s) => [...document.querySelectorAll(s)].some((e) => e.offsetParent !== null); return { note: vis('#blockedNote'), donate: vis('#donateBtn'), amounts: vis('#amounts'), currency: vis('#currency'), change: vis('#changeCountry'), once: vis('#onceLink'), oci: vis('[data-oci]'), popup: document.getElementById('countryDialog').open, calls, page: vis('#story-title') }`);
+    R(r.note && r.page && !r.donate && !r.amounts && !r.currency && !r.change && !r.once && !r.oci && !r.popup && r.calls === 0, `In Finland (${q}): page can be read, no country, currency or other way to give`, r); await p.close();
   }
+  // Friends of Koivikko (Levi, 24 Dec): monthly is the main choice, giving once is a small link, and nothing shows who gave
+  for (const [lang, join, once] of [['en', /^Join for A\$40\/month$/, /^Give A\$80 once$/], ['fi', /^Liity: .*40.*\/kk$/, /^Anna .*80.* kerran$/]]) {
+    p = await openPage(b, { country: 'AU', initScript: `try { localStorage.setItem('k_country', 'AU') } catch (e) {}` }); await p.goto(B + '/?lang=' + lang, 2000);
+    r = await p.eval(`const sent = []; KoivikkoApi.checkout = async (x) => { sent.push([x.frequency, x.currency, x.amount]); throw new Error('captured'); };
+      const vis = (s) => { const e = document.querySelector(s); return !!e && e.offsetParent !== null; }; const label = () => document.getElementById('donateLabel').textContent; const wait = () => new Promise(r => setTimeout(r, 300));
+      const give = async () => { document.getElementById('donateForm').requestSubmit(); await wait(); }; const link = document.getElementById('onceLink');
+      const start = { freq: vis('.freq'), showCountry: vis('#showCountry'), manage: vis('[data-manage]'), link: vis('#onceLink') }; const l1 = label(); await give();
+      link.click(); await wait(); const l2 = label(); await give(); link.click(); await wait(); const l3 = label(); await give(); return { start, l1, l2, l3, sent }`);
+    R(!r.start.freq && !r.start.showCountry && !r.start.manage && r.start.link && join.test(r.l1) && once.test(r.l2) && join.test(r.l3)
+      && JSON.stringify(r.sent) === '[["monthly","AUD",40],["one-time","AUD",80],["monthly","AUD",40]]', `${lang}: monthly first, "Prefer to give once?" switches to one-time and back, checkout gets the same`, r); await p.close();
+  }
+  p = await openPage(b, { country: 'AU', initScript: `window.__n = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => n.classList && n.classList.contains('toast') && window.__n++))).observe(document, { subtree: true, childList: true });
+    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 100, minGapMs: 100, maxGapMs: 150 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+  await p.goto(B + '/?lang=en', 4000); r = await p.eval(`return window.__n`); R(r === 0, 'No "someone just gave" pop-ups', r); await p.close();
+
   // Family trust giving is gone from every page, in both languages (Kyle and Levi, 17 Dec)
   for (const page of ['/', '/donate-cancelled.html', '/oci.html', '/thank-you.html']) for (const lang of ['en', 'fi']) {
     p = await openPage(b, { country: 'AU' }); await p.goto(B + page + '?lang=' + lang, 1200);

@@ -2,8 +2,8 @@ import { launch, openPage, sleep } from './cdp.mjs';
 const B = process.env.BASE || 'http://localhost:3001';
 const KEEP = new Set(['Koivikko', 'EN', 'FI', '€ EUR', 'A$ AUD', '$ USD', 'AU', 'US', 'Koivikko Elämäntapa Instituutti sr', '— Emily', '— Mandi',
   'koivikkolife@gmail.com', 'Koivikko Lifestyle Center', 'Terveyskoulukoti Oy', 'Facebook', 'Instagram',
-  'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
-  'Australia', 'Finland', 'United States', 'Kenya', 'Philippines', 'Germany', 'New Zealand', 'United Kingdom', 'Give €25 monthly', 'English', 'Suomi']);
+  'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland:', 'Word & Song:', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
+  'Australia', 'Finland', 'United States', 'Kenya', 'Philippines', 'Germany', 'New Zealand', 'United Kingdom', 'Join for €25/month', 'English', 'Suomi']);
 // Every text, label, alt and placeholder on the page as it stands (hidden parts included)
 const TEXTS = `const out = new Set(); const add = (v) => { v = (v || '').replace(/\\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(v)) out.add(v); };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -30,11 +30,11 @@ try {
   const e = await openPage(b);
   await e.goto(B + '/?demo=1&lang=en', 3000);
   const en = await e.eval(`document.getElementById('countryDialog').close(); return { lang: document.documentElement.lang, h1: document.querySelector('h1').textContent.trim(), btn: document.getElementById('donateLabel').textContent }`);
-  R(en.lang === 'en' && en.h1 === 'Help keep Koivikko going.' && /^Give \$25 monthly$/.test(en.btn), 'EN page unchanged', en);
+  R(en.lang === 'en' && en.h1 === 'You’re invited to be a Friend of Koivikko.' && /^Join for \$25\/month$/.test(en.btn), 'EN page unchanged', en);
   await e.close();
 
   // 3. Country popup + toasts + checkout flow in Finnish
-  const f = await openPage(b, { fresh: true, initScript: FRESH + `; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 300, minGapMs: 400, maxGapMs: 500 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+  const f = await openPage(b, { fresh: true, initScript: FRESH + `; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 300, minGapMs: 400, maxGapMs: 500, maxPerVisit: 5 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
   await f.goto(B + '/?demo=1&lang=fi', 6000);
   const pop = await f.eval(`return { open: document.getElementById('countryDialog').open, title: document.getElementById('country-title').textContent, cur: document.getElementById('countryCur').textContent,
     names: [...document.getElementById('countrySelect').options].slice(0, 4).map(o => o.textContent), de: [...document.getElementById('countrySelect').options].find(o => o.value === 'DE').textContent,
@@ -48,7 +48,7 @@ try {
   await f.eval(`document.getElementById('pay').click(); return 1`);
   await sleep(2500);
   const ty = await f.eval(`return { h1: document.querySelector('h1').textContent, gift: document.getElementById('gift').textContent, wa: decodeURIComponent(document.getElementById('wa').href) }`);
-  R(ty.h1 === 'Kiitos!' && /Kuukausilahjasi .*AUD/.test(ty.gift) && /Ryhdyin juuri tukemaan/.test(ty.wa), 'FI thank-you page + share text', ty);
+  R(ty.h1 === 'Kiitos!' && /Tervetuloa Koivikon ystäviin! .*AUD kuukausilahjasi/.test(ty.gift) && /Ryhdyin juuri tukemaan/.test(ty.wa), 'FI thank-you page + share text', ty);
   await f.close();
 
   // 4. Language remembered; ?lang=xx ignored; browser language detection
@@ -95,7 +95,7 @@ try {
   // 6. Security: hostile country name in a Finnish pop-up stays text
   const x = await openPage(b, { initScript: `try { sessionStorage.setItem('k_demo','1') } catch (e) {}
     Object.defineProperty(window, 'KoivikkoApi', { configurable: true, set(v) { v.recent = async () => ({ items: [{ countryName: '<img src=x onerror="window.__xss=1">', amount: 5, currency: 'EUR', frequency: 'monthly', minutesAgo: 1 }] }); Object.defineProperty(window, 'KoivikkoApi', { value: v, writable: true }); } });
-    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 200 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 200, maxPerVisit: 5 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
   await x.goto(B + '/?lang=fi', 2500);
   R(await x.eval(`return !window.__xss && !!document.querySelector('.toast')`), 'FI pop-up escapes hostile data (no XSS)');
   await x.close();

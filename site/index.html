@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Help keep Koivikko going — Become a monthly supporter</title>
-  <meta name="description" content="Koivikko Lifestyle Center is a non-profit place of rest and renewal in Mikkeli, Finland. Join the people giving monthly to keep its mission going.">
+  <title>You’re invited to be a Friend of Koivikko</title>
+  <meta name="description" content="Friends of Koivikko is the community of monthly supporters who keep Koivikko, an 83-acre ministry base in Mikkeli, Finland, open all year round.">
   <link rel="canonical" href="https://give.koivikko.org/en">
   <link rel="alternate" hreflang="en" href="https://give.koivikko.org/en">
   <link rel="alternate" hreflang="fi" href="https://give.koivikko.org/fi">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://give.koivikko.org/en">
   <meta property="og:site_name" content="Koivikko">
-  <meta property="og:title" content="Help keep Koivikko going">
-  <meta property="og:description" content="Join the people giving monthly to keep Koivikko’s mission of rest, health and renewal going.">
+  <meta property="og:title" content="Join Friends of Koivikko">
+  <meta property="og:description" content="The community of monthly supporters who keep Koivikko’s doors open and the work moving all year round.">
   <meta property="og:image" content="https://give.koivikko.org/assets/img/aerial.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#29322A">
@@ -20,16 +20,18 @@
   <link rel="icon" href="assets/img/Koivikko.png">
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/koivikko-autumn-1100.webp 1100w, assets/img/koivikko-autumn.webp 2240w" imagesizes="(min-width: 980px) 140vw, 100vw">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-sans-latin.woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=16">
-  <link rel="stylesheet" href="styles.css?v=43">
-  <script src="lang/en.js?v=43"></script>
-  <script src="lang/fi.js?v=43"></script>
+  <link rel="stylesheet" href="styles.css?v=44">
+  <link rel="stylesheet" href="friends.css?v=1">
+  <script src="lang/en.js?v=50"></script>
+  <script src="lang/fi.js?v=50"></script>
   <script src="i18n.js?v=23"></script>
   <script src="guard.js?v=22"></script>
   <script src="safe-mode.js?v=42"></script>
   <script src="analytics.js?v=26"></script>
 </head>
-<body>
+<body class="friends">
   <a class="skip" href="#give">Skip to donation form</a>
 
   <header class="site-header" id="top">
@@ -42,7 +44,7 @@
         <div class="lang-menu" id="langMenu">
           <a href="?lang=en" lang="en">EN</a> <span aria-hidden="true">|</span> <a href="?lang=fi" lang="fi">FI</a>
         </div>
-        <a href="#give" class="btn btn-gold btn-sm" data-track="donate_click" data-loc="header">Donate</a>
+        <a href="#give" class="btn btn-gold btn-sm" data-track="donate_click" data-loc="header">Join Friends</a>
       </div>
     </div>
   </header>
@@ -56,20 +58,27 @@
       </picture>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Non-profit since 2019 · Mikkeli, Finland</p>
-          <h1 id="hero-title"><span class="ph" data-q="Q2 headline">Help keep Koivikko going.</span></h1>
-          <!-- Intro text from Levi, 16 Dec 2026. On phones only the first paragraph shows until "Read more" is pressed -->
-          <div class="lede">
-            <p>The project began in 2018 with a team that had a prayer and a vision. They secured a beautiful 83-acre property and started renovating. Over the past years, the developments have made it possible to host health and wellness programs for Finnish people. Though touted as the happiest country in the world, preventable lifestyle diseases are very common. We aim to help people taste “something better.”</p>
-            <div id="ledeMore" class="is-short">
-              <p>In addition to this, Koivikko operates an amazing discipleship program called “ARISE Finland.” Since it began in 2024, over 100 students from nearly 20 countries have attended the three-month program. The team loves providing an environment where everyone can rest, renew and continue stronger.</p>
-              <p>We also serve as the home base for the international media ministry “Word and Song,” known mostly for the program “Sabbath Singalong.” We run a 10-day Sabbatical retreat twice a year for those who need a break from the busyness of life and want to come closer to God.</p>
-              <p>Such an operation always has ongoing financial needs. Your donations help us do what we do: help people experience God’s healing love, one person at a time.</p>
-            </div>
-            <button type="button" class="btn-link lede-toggle" id="ledeToggle" aria-expanded="false" aria-controls="ledeMore">Read more</button>
-          </div>
+          <p class="eyebrow">Friends of Koivikko · Mikkeli, Finland</p>
+          <h1 id="hero-title">You’re invited to be a Friend of Koivikko.</h1>
+          <!-- The shorter description with the 3 ministries below it (Levi, 24 Dec) -->
+          <p class="lead">Koivikko is an 83-acre ministry base in Finland running health programs, discipleship training, and retreats. <strong>Friends of Koivikko</strong> is the community of monthly supporters who keep the doors open and the work moving all year round.</p>
 
-          <!-- LIVE COUNTER: switched off (config.js showCounter), because gifts through OCI and the North NSW Conference can't be counted -->
+          <ul class="ministries" aria-label="What Friends keep going">
+            <li>
+              <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6.8 9.2V16c0 1.7 3 4 6.8 4s6.8-2.3 6.8-4v-3.8L12 16l-6.8-3.8Z"/></svg></span>
+              <span><strong>ARISE Finland:</strong> 100+ discipleship students from nearly 20 countries since 2024.</span>
+            </li>
+            <li>
+              <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg></span>
+              <span><strong>Word &amp; Song:</strong> Home base for Sabbath Singalong and international media ministry.</span>
+            </li>
+            <li>
+              <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.9-2.3c.5.2 1 .3 1.4.3C19 20 22 3 22 3c-1 2-8 2.3-13 3.3S2 11.5 2 13.5c0 2 1.8 3.8 1.8 3.8C7 8 17 8 17 8Z"/></svg></span>
+              <span><strong>Health &amp; Sabbatical Retreats:</strong> Lifestyle wellness programs and twice-yearly 10-day retreats for rest and renewal.</span>
+            </li>
+          </ul>
+
+          <!-- LIVE COUNTER: off (config.js showCounter). Levi, 24 Dec: the number of Friends is shared by email, not on the page -->
           <div class="counter is-loading" id="counter" aria-live="polite" hidden>
             <p class="counter-line">
               <strong class="num" data-count="donors">0</strong> <span id="peopleWord">people are</span> pledging a combined
@@ -94,13 +103,15 @@
         <!-- DONATION FORM (PRD 6.5) — placed in the hero so it is above the fold on desktop -->
         <div class="give-card" id="give" tabindex="-1">
           <form id="donateForm" novalidate autocomplete="off">
-            <h2 class="give-title">Choose your gift</h2>
+            <h2 class="give-title">Join Friends of Koivikko</h2>
+            <p class="give-sub" id="giveSub" data-i18n-skip>Your monthly gift keeps the doors open and the work moving all year round.</p>
             <p class="giving-from" id="givingFrom" hidden>
               Giving from <strong id="countryName" data-i18n-skip></strong>
               <button type="button" class="btn-link" id="changeCountry" aria-haspopup="dialog">Change</button>
             </p>
 
-            <fieldset class="freq" aria-label="How often">
+            <!-- Monthly is the only visible choice. "Prefer to give once?" at the end of the form switches these -->
+            <fieldset class="freq" aria-label="How often" hidden>
               <input type="radio" name="frequency" id="f-monthly" value="monthly" checked autocomplete="off">
               <label for="f-monthly">Monthly <span class="badge">Most impact</span></label>
               <input type="radio" name="frequency" id="f-once" value="one-time" autocomplete="off">
@@ -142,7 +153,7 @@
               <input type="checkbox" id="coverFees">
               <span>Add <strong id="feeAmt">€0.75</strong><span id="feeEvery" data-i18n-skip></span> to help cover card fees</span>
             </label>
-            <label class="check">
+            <label class="check" hidden>
               <input type="checkbox" id="showCountry">
               <span>Show my country (only) in the live supporter feed</span>
             </label>
@@ -154,7 +165,7 @@
             <noscript><p class="form-error">Giving on this page needs JavaScript. Please switch it on in your browser and reload, or email us at koivikkolife@gmail.com.</p></noscript>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg" id="donateBtn">
-              <span id="donateLabel" data-i18n-skip>Give €25 monthly</span>
+              <span id="donateLabel" data-i18n-skip>Join for €25/month</span>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6L13 5Z"/></svg>
             </button>
 
@@ -164,6 +175,7 @@
             </ul>
 
             <p class="fine">Donations go to Koivikko Elämäntapa Instituutti sr (Koivikko Foundation).</p>
+            <p class="once-row"><button type="button" class="once-link" id="onceLink" data-i18n-skip>Prefer to give once?</button></p>
           </form>
 
           <!-- Special pathways (PRD 1 + 6.6), visible right where people decide -->
@@ -179,31 +191,30 @@
       </div>
     </section>
 
-    <!-- WHAT YOU SUSTAIN ------------------------------------------------------->
-    <section class="section sustain" aria-labelledby="sustain-title">
+    <!-- WHERE YOUR MONTHLY GIFT GOES (Levi, 24 Dec) -->
+    <section class="section where" aria-labelledby="where-title">
       <div class="wrap">
-        <p class="eyebrow dark center">Some of the ministries your gift helps make possible</p>
-        <h2 id="sustain-title" class="center">Your support sustains the whole mission</h2>
-        <div class="cards-3 ph" data-q="Q3 — what donations are used for">
+        <h2 id="where-title" class="center">Where your monthly gift goes</h2>
+        <div class="cards-3">
+          <article class="tile">
+            <img src="assets/img/aerial-800.webp" alt="The Koivikko property from the air, with its buildings, forest and lake" loading="lazy">
+            <div class="tile-body">
+              <h3>Property and winter upkeep</h3>
+              <p>Heating, repairs and care for the 83-acre property through the long Finnish winter to enable us to continue all our ministries.</p>
+            </div>
+          </article>
           <article class="tile">
             <img src="assets/img/arise-class.jpg" alt="ARISE Finland students and team under autumn trees at Koivikko" loading="lazy">
             <div class="tile-body">
-              <h3>ARISE Finland</h3>
-              <p>A three-month discipleship program that seeks to point young people to Jesus.</p>
+              <h3>ARISE &amp; retreats</h3>
+              <p>Hosting discipleship students, health program guests and the 10-day Sabbatical retreats.</p>
             </div>
           </article>
           <article class="tile">
-            <img src="assets/img/sabbatical-singing.jpg" alt="Singing together with guitar and piano at the Word and Song Sabbatical" loading="lazy">
+            <img src="assets/img/sabbatical-singing.jpg" alt="Singing together with guitar and piano at Koivikko" loading="lazy">
             <div class="tile-body">
-              <h3>Word and Song Sabbatical</h3>
-              <p>A 10-day retreat designed to bring rest to weary bodies, and peace to every anxious soul.</p>
-            </div>
-          </article>
-          <article class="tile">
-            <img src="assets/img/health-meal.jpg" alt="Guests sharing a fresh meal at Koivikko" loading="lazy">
-            <div class="tile-body">
-              <h3>Health programs</h3>
-              <p>Karpalo 5-day health courses, KoKaRu plant-based cooking and raw food courses that help people turn their health around.</p>
+              <h3>Word &amp; Song media</h3>
+              <p>Sabbath Singalong and the international media ministry, shared from Koivikko.</p>
             </div>
           </article>
         </div>
@@ -215,14 +226,14 @@
       <div class="wrap">
         <p class="eyebrow dark center">Two ways to give</p>
         <h2 id="ways-title" class="center">Choose the way that works for you</h2>
-        <p class="center sub">Most supporters give by card. If you need a US tax receipt, we’ll send you to the right partner.</p>
+        <p class="center sub">Most Friends give by card. If you need a US tax receipt, we’ll send you to the right partner.</p>
         <div class="ways-grid">
           <article class="way way-main">
-            <span class="way-tag">Most supporters</span>
+            <span class="way-tag">Most Friends</span>
             <span class="way-flag" aria-hidden="true">1</span>
             <h3>Anyone, anywhere: give by card</h3>
-            <p>Monthly or once, in a minute. Secure payment by Stripe, straight to the Koivikko Foundation. Cancel a monthly gift anytime.</p>
-            <a href="#give" class="btn btn-primary" data-track="donate_click" data-loc="ways">Give by card</a>
+            <p>Set up your monthly gift in a minute. Secure payment by Stripe, straight to the Koivikko Foundation. Cancel anytime.</p>
+            <a href="#give" class="btn btn-primary" data-track="donate_click" data-loc="ways">Join Friends of Koivikko</a>
           </article>
           <article class="way">
             <span class="way-flag" aria-hidden="true">2</span>
@@ -243,13 +254,13 @@
           <div class="ph" data-q="Q1/Q3 story copy from Kevin’s email">
             <p>Since 2019, Koivikko has welcomed hundreds of people to 33 hectares of forest and lakeside just outside Mikkeli, Finland — to rest, learn healthier ways of living, rediscover what matters and ultimately find their way to Jesus.</p>
             <p>Through the ARISE Finland discipleship program, health courses like Karpalo, plant-based cooking with KoKaRu and spiritual retreats like the Sabbatical, guests leave lighter, healthier and more hopeful.</p>
-            <p><strong>Koivikko is a non-profit.</strong> To keep its doors open and its programs running, it needs a circle of regular supporters standing behind it. That is what this campaign is about — and why every monthly gift counts.</p>
+            <p><strong>Koivikko is a non-profit.</strong> To keep its doors open and its programs running, it needs Friends of Koivikko standing behind it every month. That is why every monthly gift counts.</p>
           </div>
           <div class="highlight">
             <span class="highlight-num">107</span>
             <span class="highlight-text">Our greatest highlight: 3 years of the ARISE Finland program, with a total of 107 students from 18 countries!</span>
           </div>
-          <a href="#give" class="btn btn-primary" data-track="donate_click" data-loc="story">Become a monthly supporter</a>
+          <a href="#give" class="btn btn-primary" data-track="donate_click" data-loc="story">Join Friends of Koivikko</a>
         </div>
         <div class="collage" aria-hidden="true">
           <img src="assets/img/lake-sunset.jpg" alt="" loading="lazy" class="c1">
@@ -282,6 +293,32 @@
       </div>
     </section>
 
+    <!-- WHAT YOU GET AS A FRIEND (Levi, 24 Dec) -->
+    <section class="section perks" aria-labelledby="perks-title">
+      <div class="wrap">
+        <p class="eyebrow dark center">Being a Friend</p>
+        <h2 id="perks-title" class="center">What you get as a Friend of Koivikko</h2>
+        <div class="perks-grid">
+          <article class="perk">
+            <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm2 2v.5l7 4.5 7-4.5V7H5Zm14 2.9-7 4.5-7-4.5V17h14V9.9Z"/></svg></span>
+            <h3>Bi-monthly updates from the team</h3>
+            <p>A short, honest note from Mikkeli every two months with stories from ARISE, retreats, and life on the property. No spam.</p>
+          </article>
+          <article class="perk">
+            <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3Z"/></svg></span>
+            <h3>Discounted accommodation when you visit</h3>
+            <p>Friends of Koivikko receive a supporter rate on accommodation whenever you come to stay in Finland.</p>
+          </article>
+          <article class="perk">
+            <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19v1a3 3 0 0 0 6 0v-1H9Z"/></svg></span>
+            <h3>First word on what’s next</h3>
+            <p>Hear directly from the team about new projects and upcoming needs before they’re shared publicly, with the chance to help shape and back what Koivikko builds next.</p>
+          </article>
+        </div>
+        <p class="friction-big"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-6 7-7-1.4-1.4L11 13.2 8.4 10.6 7 12l4 4Z"/></svg>Change your amount, pause, or cancel anytime. Just email us.</p>
+      </div>
+    </section>
+
     <!-- FAQ (PRD 6.9) -------------------------------------------------------------->
     <section class="section faq" aria-labelledby="faq-title">
       <div class="wrap narrow">
@@ -292,9 +329,12 @@
             <p>Directly to the Koivikko Foundation (Koivikko Elämäntapa Instituutti sr), the non-profit charity behind Koivikko Lifestyle Center in Mikkeli, Finland.</p>
           </details>
           <details>
-            <summary>Can I cancel or change my monthly gift?</summary>
-            <p>Yes, anytime. You can update your card or cancel in a couple of clicks on Stripe’s secure page. To change the amount, cancel and start a new gift.</p>
-            <p><button type="button" class="btn-link" data-manage>Manage my gift</button></p>
+            <summary>Can I pause or change my monthly gift?</summary>
+            <p>Yes, anytime. Email <a href="mailto:koivikkolife@gmail.com">koivikkolife@gmail.com</a> and we’ll change, pause or cancel it for you.</p>
+          </details>
+          <details>
+            <summary>Can I make a one-off gift instead?</summary>
+            <p>Yes. Choose “Prefer to give once?” at the bottom of the gift form. You can become a monthly Friend whenever you are ready.</p>
           </details>
           <details>
             <summary>Can I get a refund?</summary>
@@ -308,10 +348,6 @@
             <summary>Is the payment secure?</summary>
             <p>Yes. Payments are processed by Stripe, a global payments provider. Your card details go straight to Stripe — Koivikko never sees or stores them.</p>
           </details>
-          <details>
-            <summary>Will my name be shown?</summary>
-            <p>Never. The live feed only ever shows an amount and whether the gift is monthly. Your country is shown only if you tick the box to show it.</p>
-          </details>
         </div>
       </div>
     </section>
@@ -320,9 +356,9 @@
     <section class="final" aria-labelledby="final-title">
       <img src="assets/img/lake-sunset.jpg" alt="" loading="lazy" class="final-bg">
       <div class="wrap final-inner">
-        <h2 id="final-title">Be one of our monthly supporters</h2>
+        <h2 id="final-title">Become a Friend of Koivikko</h2>
         <p>Join the people keeping Koivikko running — every month.</p>
-        <a href="#give" class="btn btn-gold btn-lg" data-track="donate_click" data-loc="final">Give monthly now</a>
+        <a href="#give" class="btn btn-gold btn-lg" data-track="donate_click" data-loc="final">Join Friends of Koivikko</a>
       </div>
     </section>
   </main>
@@ -350,7 +386,7 @@
   <!-- Sticky mobile CTA -->
   <div class="sticky-cta" id="stickyCta" aria-hidden="true">
     <span class="sticky-count" id="stickyCount"></span>
-    <a href="#give" class="btn btn-gold" tabindex="-1" data-track="donate_click" data-loc="sticky">Give monthly</a>
+    <a href="#give" class="btn btn-gold" tabindex="-1" data-track="donate_click" data-loc="sticky">Join Friends</a>
   </div>
 
   <!-- Toasts (PRD 6.7) -->
@@ -374,9 +410,9 @@
   </dialog>
 
   <script src="visitor.js?v=1" defer></script>
-  <script src="config.js?v=43" defer></script>
+  <script src="config.js?v=50" defer></script>
   <script src="api.js?v=43" defer></script>
   <script src="country.js?v=40" defer></script>
-  <script src="app.js?v=43" defer></script>
+  <script src="app.js?v=50" defer></script>
 </body>
 </html>

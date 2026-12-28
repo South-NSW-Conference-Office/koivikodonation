@@ -9,8 +9,12 @@ window.KOIVIKKO_LANG_EN = {
   // gift form
   'amount.other': 'Other',
   'amount.popular': 'Popular',
-  'give.monthly': 'Give {amount} monthly',
-  'give.once': 'Give {amount}',
+  'give.monthly': 'Join for {amount}/month',
+  'give.once': 'Give {amount} once',
+  'once.link': 'Prefer to give once?',
+  'once.back': '← Back to monthly giving',
+  'once.sub': 'A one-off gift to Koivikko.',
+  'friends.formSub': 'Your monthly gift keeps the doors open and the work moving all year round.',
   'give.choose': 'Choose an amount',
   'give.opening': 'Opening secure checkout…',
   'impact.monthly': '<strong>{amount} a month</strong> {impact}',
@@ -30,12 +34,8 @@ window.KOIVIKKO_LANG_EN = {
   'blocked.title': 'Donations from Finland',
   'blocked.text': 'Thank you for your interest in supporting our work! Donations are currently unavailable in your selected location. We appreciate your understanding.',
 
-  // intro text on phones
-  'lede.more': 'Read more',
-  'lede.less': 'Read less',
-
   // phone bar (no numbers), and live counter (only when config.js showCounter is on)
-  'sticky.appeal': 'Be one of our<br><strong>monthly supporters</strong>',
+  'sticky.appeal': 'Become a<br><strong>Friend of Koivikko</strong>',
   'counter.people': 'people are',
   'counter.person': 'person is',
   'progress.of': '{n} of {goal}',
@@ -72,7 +72,7 @@ window.KOIVIKKO_LANG_EN = {
   'api.too_large': 'That message is too long. Please shorten it.',
 
   // thank-you page
-  'ty.monthly': 'Your <strong>{amount} monthly</strong> gift makes you part of the circle keeping Koivikko going.',
+  'ty.monthly': 'Welcome to Friends of Koivikko! Your <strong>{amount} monthly</strong> gift helps keep the doors open and the work moving.',
   'ty.once': 'Your <strong>{amount}</strong> gift is on its way to Koivikko.',
   'ty.shareMsg': 'I just became a supporter of Koivikko, a non-profit place of rest and renewal in Finland. Will you join me?',
   'ty.shareSubject': 'Join me in supporting Koivikko',

@@ -283,6 +283,9 @@
     otherErr.hidden = !otherErr.textContent;
     otherInput.setAttribute('aria-invalid', String(badFormat || outOfRange));
     const monthly = s.frequency === 'monthly';
+    // Monthly is the main option; the small link at the end of the form switches to a one-off gift and back
+    $('#onceLink').textContent = tr(monthly ? 'once.link' : 'once.back');
+    $('#giveSub').textContent = tr(monthly ? 'friends.formSub' : 'once.sub');
     const fee = feeFor(a);
     $('#feeAmt').textContent = fmt(fee, s.currency, 2);
     $('#feeEvery').textContent = monthly ? ' ' + tr('fee.monthly') : ''; // Fix 3: a monthly fee repeats every month
@@ -319,6 +322,12 @@
   $$('input[name="frequency"]').forEach((r) => r.addEventListener('change', () => {
     s.frequency = r.value; if (!s.other) s.idx = DEFAULT_IDX; update();
   }));
+  $('#onceLink').addEventListener('click', () => {
+    const r = $(s.frequency === 'monthly' ? '#f-once' : '#f-monthly');
+    r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
+    track('give_once_link', { to: r.value });
+    $('#give').scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
   currencyEl.addEventListener('change', () => { s.currency = currencyEl.value; update(); });
   otherInput.addEventListener('input', () => { touchAmount(); update(); });
   $('#coverFees').addEventListener('change', update);
@@ -614,25 +623,7 @@
     loadTurnstile().then((ts) => { giftWidget = ts.render('#giftSpamCheck', { sitekey: CFG.turnstileSiteKey, language: I18N.lang }); }).catch(() => {});
   }
 
-  // "Manage my gift": Stripe's own page for cancelling or changing the card
-  $$('[data-manage]').forEach((b) => b.addEventListener('click', async () => {
-    track('manage_gift_click');
-    try {
-      const u = new URL((await API.portal()).url);
-      if (u.protocol !== 'https:' || u.hostname !== 'billing.stripe.com' || u.port || u.username || u.password) throw new Error('bad address');
-      location.href = u.href;
-    } catch { b.textContent = tr('manage.unavailable'); }
-  }));
   // US donors go to oci.html first (explains the designation step), which then links out to OCI.
-  // ---------------------------------------------------------------- intro text on phones
-  // Small screens show the first paragraph and "Read more", so the gift form stays close to the top.
-  // It starts folded (index.html, styles.css), so the form does not jump when this script arrives.
-  const ledeMore = $('#ledeMore'); const ledeToggle = $('#ledeToggle');
-  ledeToggle.addEventListener('click', () => {
-    const open = ledeMore.classList.toggle('is-short') === false;
-    ledeToggle.setAttribute('aria-expanded', String(open));
-    ledeToggle.textContent = tr(open ? 'lede.less' : 'lede.more');
-  });
   // Started without errors: tell safe-mode.js not to pause giving
   window.KoivikkoAppReady = true;
 })();

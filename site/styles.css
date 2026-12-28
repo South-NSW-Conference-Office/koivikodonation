@@ -81,9 +81,6 @@ body.show-ph .ph::after { content: "Needs approval: " attr(data-q); position: ab
   background: linear-gradient(100deg, rgba(25,32,26,.86) 0%, rgba(30,38,31,.68) 48%, rgba(30,38,31,.28) 100%); }
 .hero-grid { display: grid; gap: 2.2rem; align-items: center; }
 .hero-copy h1 { margin-bottom: .35em; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
-.lede { font-size: 1.04rem; line-height: 1.6; max-width: 36rem; color: rgba(255,255,255,.95); margin-bottom: 1.4rem; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
-.lede p { margin: 0 0 .85rem; }
-.lede-toggle { color: var(--gold-lt); }
 
 .counter { margin: 1.6rem 0 1.4rem; padding: 1.2rem 1.3rem; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18); border-radius: var(--radius); backdrop-filter: blur(6px); max-width: 34rem; }
 .counter.is-loading { visibility: hidden; } /* reserves its space so the form below doesn't jump (CLS) */
@@ -246,7 +243,6 @@ dialog input:focus, dialog textarea:focus { outline: 2px solid var(--green-700);
   .collage { height: 300px; }
   .hero { padding-top: 1.6rem; }
   .hero-grid { gap: 1.4rem; }
-  .lede { font-size: 1.05rem; }
   .counter { margin: 1.1rem 0 0; padding: 1rem; }
   .hero-proof { display: none; } /* same trust points repeat under the Donate button */
   .eyebrow { font-size: .7rem; }
@@ -348,7 +344,4 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #c6282
 .cur-change-note[hidden] { display: none; }
 
 /* top photo: the middle of the picture sits left of the gift form on wide screens */
-@media (min-width: 980px) { .hero-bg img { width: 140%; max-width: none; left: -40%; right: auto; } .lede-toggle { display: none; } }
-/* folded only while scripts can open it again (class "js" comes from safe-mode.js) */
-@media (max-width: 979px) { .js #ledeMore.is-short { display: none; } }
-html:not(.js) .lede-toggle { display: none; }
+@media (min-width: 980px) { .hero-bg img { width: 140%; max-width: none; left: -40%; right: auto; } }

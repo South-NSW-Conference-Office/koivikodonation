@@ -71,9 +71,9 @@ try {
     r = await p.eval(`const btn = document.getElementById('donateBtn'); const lbl = document.getElementById('donateLabel'); btn.scrollIntoView({ block: 'center' });
       const fee = document.getElementById('coverFees').closest('label');
       return { hScroll: document.documentElement.scrollWidth > innerWidth, labelFits: lbl.scrollWidth <= btn.clientWidth, label: lbl.textContent,
-        monthlyChecked: document.getElementById('f-monthly').checked, freqVisible: document.querySelector('label[for=f-monthly]').getBoundingClientRect().width > 0,
+        monthlyChecked: document.getElementById('f-monthly').checked,
         feeFits: fee.scrollWidth <= fee.clientWidth + 1 }`);
-    R(!r.hScroll && r.labelFits && /monthly/.test(r.label) && r.freqVisible && r.feeFits, `Fix 5: ${label} (${w}px): final charge + "monthly" fully visible, no sideways scroll`, r);
+    R(!r.hScroll && r.labelFits && /\/month$/.test(r.label) && r.monthlyChecked && r.feeFits, `Fix 5: ${label} (${w}px): final charge + "/month" fully visible, no sideways scroll`, r);
     await p.close();
   }
 

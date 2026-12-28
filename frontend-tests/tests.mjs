@@ -40,8 +40,8 @@ try {
     const counter = await pg.eval(`return { hidden: document.getElementById('counter').hidden,
       text: document.querySelector('.counter-line').textContent.replace(/\\s+/g,' ').trim(),
       final: document.getElementById('final-title').textContent, sticky: document.getElementById('stickyCount').textContent }`);
-    add('func', 'Supporter counter is off, no numbers in the phone bar', counter.hidden && !/\d/.test(counter.sticky) && /monthly supporters/.test(counter.sticky), counter);
-    add('func', 'Closing section asks without a number', counter.final === 'Be one of our monthly supporters', counter.final);
+    add('func', 'Supporter counter is off, no numbers in the phone bar', counter.hidden && !/\d/.test(counter.sticky) && /Friend of Koivikko/.test(counter.sticky), counter);
+    add('func', 'Closing section asks without a number', counter.final === 'Become a Friend of Koivikko', counter.final);
 
     // Other-amount edge cases
     const cases = ['', '0', '1', '-5', '2', '1e3', '10000', '10001', '12.345', 'abc', '999999999999'];
@@ -84,7 +84,7 @@ try {
       const shown = !document.getElementById('nudge').hidden; const txt = document.getElementById('nudgeBtn').textContent;
       document.getElementById('nudgeBtn').click();
       return { shown, txt, freq: document.querySelector('input[name=frequency]:checked').value, label: document.getElementById('donateLabel').textContent }`);
-    add('func', 'One-time → monthly upsell switches correctly', up.shown && up.freq === 'monthly' && /monthly/.test(up.label) && up.label.includes(up.txt.match(/€\d+/)[0]), up);
+    add('func', 'One-time → monthly upsell switches correctly', up.shown && up.freq === 'monthly' && /\/month$/.test(up.label) && up.label.includes(up.txt.match(/€\d+/)[0]), up);
 
     // Keyboard on amount radiogroup
     const kb = await pg.eval(`
@@ -114,7 +114,7 @@ try {
 
     // Toasts: max 5 per visit, dismiss stops them
     const tp = await openPage(b, { initScript: `window.__toastCount = 0; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => n.classList && n.classList.contains('toast') && window.__toastCount++))).observe(document, {subtree:true, childList:true});
-      Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 200, minGapMs: 300, maxGapMs: 400 };
+      Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 200, minGapMs: 300, maxGapMs: 400, maxPerVisit: 5 };
         Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
     await tp.goto(BASE + '/', 7000);
     const tc = await tp.eval(`return window.__toastCount`);
@@ -326,7 +326,7 @@ try {
         await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); }); document.getElementById('countryForm').requestSubmit(); await new Promise(r=>setTimeout(r,60));
         return { currency: document.getElementById('currency').value, preview, from: document.getElementById('countryName').textContent,
           first: document.querySelector('.amt').textContent, label: document.getElementById('donateLabel').textContent, open: d.open }`);
-      add('country', `${code} → ${cur}`, r.currency === cur && r.preview.includes(cur) && !r.open && r.label.startsWith('Give'), r);
+      add('country', `${code} → ${cur}`, r.currency === cur && r.preview.includes(cur) && !r.open && r.label.startsWith('Join for'), r);
     }
 
     await pg.eval(`window.pick = async (c) => { document.getElementById('changeCountry').click(); const sel=document.getElementById('countrySelect'); sel.value=c; await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); }); document.getElementById('countryForm').requestSubmit(); }; return 1`);
@@ -406,7 +406,7 @@ try {
         v.recent = async () => ({ items: [{ countryName: ${JSON.stringify(payload)}, amount: 5, currency: 'EUR', frequency: 'monthly', minutesAgo: 1 }] });
         v.stats = async () => ({ activeMonthlyDonors: '<img src=x onerror="window.__xss=(window.__xss||0)+1">', monthlyPledgedTotal: 10, currency: 'EUR' });
         Object.defineProperty(window, 'KoivikkoApi', { value: v, writable: true }); } });
-        Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.showCounter = true; v.toasts = { ...v.toasts, firstDelayMs: 200 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+        Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.showCounter = true; v.toasts = { ...v.toasts, firstDelayMs: 200, maxPerVisit: 5 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
     await x1.goto(BASE + '/', 2500);
     const r1 = await x1.eval(`return { ran: window.__xss || 0, toast: /<img/.test(document.getElementById('toasts').textContent) }`);
     add('sec', 'XSS: hostile API data in toast / sticky counter is shown as text, not executed', !r1.ran && r1.toast, r1);

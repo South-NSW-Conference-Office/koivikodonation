@@ -16,7 +16,7 @@ try {
 
   // 4. The whole page still works with the security policy on, with no security-policy violations (amounts, toasts, popup + human check, language menu, checkout, thank-you)
   p = await openPage(b, { fresh: true, initScript: FRESH + `; window.__tt = []; window.__toasts = 0; document.addEventListener('DOMContentLoaded', () => new MutationObserver(r => r.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('toast')) __toasts++; }))).observe(document.getElementById('toasts'), { childList: true })); addEventListener('securitypolicyviolation', e => __tt.push(e.violatedDirective + ' ' + (e.sample || '').slice(0, 40)));
-    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 300, minGapMs: 400, maxGapMs: 500 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
+    Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 300, minGapMs: 400, maxGapMs: 500, maxPerVisit: 5 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
   await p.goto(B + '/?lang=fi', 7000);
   r = await p.eval(`const d = document.getElementById('countryDialog'); const widget = !!document.querySelector('#countrySpamCheck iframe, #countrySpamCheck div');
     await new Promise(r => { const t0 = Date.now(); (function w() { if (!document.getElementById('countryContinue').disabled || Date.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); });
@@ -27,7 +27,7 @@ try {
   await p.eval(`document.getElementById('donateBtn').click(); return 1`); await sleep(2500);
   await p.eval(`document.getElementById('pay') && document.getElementById('pay').click(); return 1`); await sleep(2500);
   r = await p.eval(`return { page: location.pathname, gift: document.getElementById('gift').textContent, violations: window.__tt }`);
-  R(/thank-you/.test(r.page) && /Kuukausilahjasi/.test(r.gift) && !r.violations.length, '4. Checkout preview → thank-you works, no violations', r);
+  R(/thank-you/.test(r.page) && /kuukausilahjasi/.test(r.gift) && !r.violations.length, '4. Checkout preview → thank-you works, no violations', r);
   await p.close();
 
   // 5. Security policy: plugins and base address locked, Google allowed (ready for Ads)

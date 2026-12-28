@@ -109,5 +109,6 @@ window.KOIVIKKO_CONFIG = {
   ],
 
   // --- Live feed toasts (PRD 6.7) ---------------------------------------------
-  toasts: { firstDelayMs: 6000, minGapMs: 8000, maxGapMs: 15000, visibleMs: 5200, maxPerVisit: 5 },
+  // Pop-ups are off (maxPerVisit 0): how many people give is shared by email, not on the page (Levi, 24 Dec)
+  toasts: { firstDelayMs: 6000, minGapMs: 8000, maxGapMs: 15000, visibleMs: 5200, maxPerVisit: 0 },
 };
