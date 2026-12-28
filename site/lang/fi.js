@@ -175,8 +175,6 @@ window.KOIVIKKO_LANG.fi = {
     "Sabbath Singalong and the international media ministry, shared from Koivikko.": "Sabbath Singalong ja kansainvälinen mediatyö Koivikosta käsin.",
     "Bi-monthly updates from the team": "Kuulumiset tiimiltä joka toinen kuukausi",
     "A short, honest note from Mikkeli every two months with stories from ARISE, retreats, and life on the property. No spam.": "Lyhyt ja rehellinen viesti Mikkelistä joka toinen kuukausi: tarinoita ARISEsta, retriiteistä ja elämästä tilalla. Ei roskapostia.",
-    "Discounted accommodation when you visit": "Alennettu majoitus vierailullasi",
-    "Friends of Koivikko receive a supporter rate on accommodation whenever you come to stay in Finland.": "Koivikon ystävät saavat majoituksesta tukijahinnan aina, kun tulet Suomeen.",
     "Hear directly from the team about new projects and upcoming needs before they’re shared publicly, with the chance to help shape and back what Koivikko builds next.": "Kuule suoraan tiimiltä uusista hankkeista ja tulevista tarpeista ennen kuin niistä kerrotaan julkisesti, ja ole mukana muovaamassa ja tukemassa sitä, mitä Koivikko rakentaa seuraavaksi.",
     "Can I pause or change my monthly gift?": "Voinko keskeyttää tai muuttaa kuukausilahjaani?",
     "Can I make a one-off gift instead?": "Voinko antaa kertalahjan?",

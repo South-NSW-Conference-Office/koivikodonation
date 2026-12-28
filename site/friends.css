@@ -36,7 +36,7 @@
 .perk-icon svg { width: 24px; height: 24px; fill: var(--gold-lt); }
 .friction-big { display: flex; gap: .55rem; align-items: center; justify-content: center; margin: 1.8rem auto 0; font-weight: 600; color: var(--green-800); text-align: center; }
 .friction-big svg { width: 20px; height: 20px; fill: var(--green-700); flex: none; }
-@media (min-width: 768px) { .perks-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) { .perks-grid { grid-template-columns: repeat(2, 1fr); max-width: 860px; margin-inline: auto; } }
 
 /* desktop: the first section fits on one screen at 100% zoom */
 @media (min-width: 980px) {
