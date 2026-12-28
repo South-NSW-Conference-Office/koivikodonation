@@ -110,8 +110,8 @@
 .doco-play img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .doco-play:hover img { transform: scale(1.03); }
 .doco-play:focus-visible { outline: 3px solid var(--gold-lt); outline-offset: -4px; }
-.doco-btn { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: var(--gold-lt); box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .2s; }
-.doco-play:hover .doco-btn { transform: translateX(-50%) scale(1.07); }
+.doco-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: var(--gold-lt); box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .2s; }
+.doco-play:hover .doco-btn { transform: translate(-50%, -50%) scale(1.07); }
 .doco-btn svg { width: 34px; height: 34px; margin-left: 4px; fill: var(--green-900); }
 .doco-time { position: absolute; left: 14px; bottom: 14px; background: rgba(0,0,0,.65); color: #fff; font: 600 .8rem var(--sans); padding: .25rem .6rem; border-radius: 99px; }
 .doco-copy p { color: rgba(255,255,255,.88); }
@@ -119,4 +119,4 @@
 .doco-copy .btn { margin-top: .5rem; }
 .doco-copy .doco-by { font-size: .84rem; color: rgba(255,255,255,.65); margin: 1.1rem 0 0; }
 @media (min-width: 980px) { .doco-grid { grid-template-columns: 1.45fr 1fr; gap: 3rem; } }
-@media (max-width: 480px) { .doco-btn { width: 56px; height: 56px; bottom: 7%; } .doco-btn svg { width: 26px; height: 26px; } }
+@media (max-width: 480px) { .doco-btn { width: 56px; height: 56px; } .doco-btn svg { width: 26px; height: 26px; } }
