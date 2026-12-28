@@ -4,6 +4,11 @@
 window.KOIVIKKO_LANG = window.KOIVIKKO_LANG || {};
 window.KOIVIKKO_LANG.fi = {
   "static": {
+    "Play the documentary A Light in the North, 43 minutes": "Toista dokumentti A Light in the North, 43 minuuttia",
+    "Watch the documentary": "Katso dokumentti",
+    "The story of how ARISE came to Finland: two young couples who stepped out in faith, and the volunteers who turned an old boarding school into Koivikko, room by room.": "Tarina siitä, miten ARISE tuli Suomeen: kaksi nuorta pariskuntaa, jotka lähtivät liikkeelle uskossa, ja vapaaehtoiset, jotka kunnostivat vanhasta sisäoppilaitoksesta Koivikon huone huoneelta.",
+    "As a Friend of Koivikko, you help the story continue.": "Koivikon ystävänä autat tarinaa jatkumaan.",
+    "A film by Light Bearers. Plays from YouTube.": "Light Bearersin elokuva (englanniksi). Toistetaan YouTubesta.",
     "share Koivikko with one friend. Most new Friends come from a personal invitation.": "kerro Koivikosta yhdelle ystävällesi. Useimmat uudet ystävät tulevat mukaan henkilökohtaisen kutsun kautta.",
     "To keep its doors open and its programs running, it needs Friends of Koivikko standing behind it every month. That is why every monthly gift counts.": "Jotta ovet pysyvät avoinna ja ohjelmat käynnissä, se tarvitsee Koivikon ystäviä tuekseen joka kuukausi. Siksi jokainen kuukausilahja on tärkeä.",
     "Most Friends": "Useimmat ystävät",

@@ -103,6 +103,22 @@ try {
     Object.defineProperty(window, 'KOIVIKKO_CONFIG', { configurable: true, set(v) { v.toasts = { ...v.toasts, firstDelayMs: 100, minGapMs: 100, maxGapMs: 150 }; Object.defineProperty(window, 'KOIVIKKO_CONFIG', { value: v, writable: true }); } });` });
   await p.goto(B + '/?lang=en', 4000); r = await p.eval(`return window.__n`); R(r === 0, 'No "someone just gave" pop-ups', r); await p.close();
 
+  // Documentary (Pastor Kyle, 28 Dec): nothing goes to YouTube before play is pressed, then the no-cookie player opens on the page
+  for (const lang of ['en', 'fi']) {
+    p = await openPage(b, { country: 'AU', initScript: `window.__v = []; addEventListener('securitypolicyviolation', (e) => window.__v.push(e.violatedDirective + ' ' + e.blockedURI));` });
+    const yt = () => p.log.responses.map((x) => x.url).concat(p.log.failed.map(String)).filter((u) => /youtube|ytimg|googlevideo/.test(u)).length;
+    await p.cmd('Network.setBlockedURLs', { urls: ['*youtube*', '*ytimg*'] }); await p.goto(B + '/?lang=' + lang, 2000);
+    await p.eval(`document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('documentary').scrollIntoView(); await new Promise(r => setTimeout(r, 600)); return 1`); const before = yt();
+    r = await p.eval(`const img = document.querySelector('#docoPlay img').naturalWidth > 0; const path = location.pathname; document.getElementById('docoPlay').click(); await new Promise(r => setTimeout(r, 500));
+      const f = document.querySelector('#docoFrame iframe'); return { img, src: f && f.src, focused: document.activeElement === f, same: path === location.pathname, violations: window.__v }`);
+    R(before === 0 && r.img && r.src === 'https://www.youtube-nocookie.com/embed/xVxMd02uOmw?autoplay=1&rel=0&hl=' + lang && r.focused && r.same && !r.violations.length, `${lang}: documentary loads nothing from YouTube until play, then plays on the page`, { before, r }); await p.close();
+  }
+  // Accommodation discount: not finalized (Pastor Kyle, 28 Dec), so no page may promise it
+  for (const lang of ['en', 'fi']) {
+    p = await openPage(b, { country: 'AU' }); await p.goto(B + '/?lang=' + lang, 1200);
+    r = await p.eval(`return document.body.textContent.match(/discount|supporter rate|alennettu|tukijahin/gi) || []`); R(!r.length, `${lang}: no accommodation discount promised`, r); await p.close();
+  }
+
   // Family trust giving is gone from every page, in both languages (Kyle and Levi, 17 Dec)
   for (const page of ['/', '/donate-cancelled.html', '/oci.html', '/thank-you.html']) for (const lang of ['en', 'fi']) {
     p = await openPage(b, { country: 'AU' }); await p.goto(B + page + '?lang=' + lang, 1200);

@@ -58,7 +58,7 @@ window.KOIVIKKO_CONFIG = {
   // OCI donate page (confirmed 19 Nov 2026). Koivikko is listed there as "Koivikko Lifestyle Institute".
   ociUrl: 'https://www.outpostcenters.org/en/oci-website/donate?ministry=370',
 
-  // --- Countries that can't give (Levi, 16 Dec 2026) -----------------------------
+  // --- Countries that can't give -----------------------------
   // Koivikko is not permitted to fundraise within Finland at this time. Choosing one of these shows
   // "Donations from Finland" and stops the gift. FI = Finland, AX = Åland (part of Finland).
   // The page can only go by the country the visitor chose: the host must also block visitors from
@@ -88,7 +88,7 @@ window.KOIVIKKO_CONFIG = {
   // 1 unit of each currency = this many AUD. Approximate.
   toAUD: { AUD: 1, EUR: 1.75, USD: 1.53 },
 
-  // --- Donation form (PRD 6.5): PLACEHOLDERS, confirm with Kyle/Kevin (Q4, Q5) ---
+  // --- Donation form (PRD 6.5) ---
   currencies: ['EUR', 'AUD', 'USD'],
   presets: {
     monthly:    { EUR: [10, 25, 50, 100, 250], AUD: [15, 40, 80, 150, 400], USD: [10, 25, 50, 100, 250] },
@@ -98,7 +98,7 @@ window.KOIVIKKO_CONFIG = {
   limits: { EUR: [2, 10000], AUD: [3, 15000], USD: [2, 10000] },
   coverFeesRate: 0.03,   // "cover card fees" add-on (rounded to 0.05, min 0.30)
 
-  // Message shown under the amount buttons (from Levi, 16 Dec 2026). One per monthly preset, smallest first.
+  // Message shown under the amount buttons. One per monthly preset, smallest first.
   // The first is a full sentence of its own; the others follow "€25 a month …".
   impact: [
     'Thank you for your ongoing support of Koivikko and its mission!',
@@ -109,6 +109,6 @@ window.KOIVIKKO_CONFIG = {
   ],
 
   // --- Live feed toasts (PRD 6.7) ---------------------------------------------
-  // Pop-ups are off (maxPerVisit 0): how many people give is shared by email, not on the page (Levi, 24 Dec)
+  // Pop-ups are off (maxPerVisit 0)
   toasts: { firstDelayMs: 6000, minGapMs: 8000, maxGapMs: 15000, visibleMs: 5200, maxPerVisit: 0 },
 };

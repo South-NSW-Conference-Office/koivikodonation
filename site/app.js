@@ -23,7 +23,7 @@
     if (DEBUG) console.info('[track]', payload);
   }
 
-  // UTM capture so Kevin can see which email/ad brought each donor.
+  // UTM capture to see which email/ad brought each donor.
   // Anyone can edit a link, so tags are cleaned: only the 4 known tags, no control characters
   // or < > " ' ` \, at most 100 characters each. (A huge tag would otherwise make the checkout
   // request too large for the backend and the gift would fail.) The backend cleans them again.
@@ -624,6 +624,19 @@
   }
 
   // US donors go to oci.html first (explains the designation step), which then links out to OCI.
+  // Documentary: the picture is ours; YouTube is only contacted once play is pressed (its no-cookie player).
+  // Opened as a file, or with a modifier key, the link opens YouTube instead.
+  const play = $('#docoPlay');
+  if (play) play.addEventListener('click', (e) => {
+    track('documentary_play');
+    if (!/^https?:$/.test(location.protocol) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + play.dataset.video + '?autoplay=1&rel=0&hl=' + I18N.lang;
+    f.title = 'A Light in the North'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    $('#docoFrame').replaceChildren(f); f.focus();
+  });
   // Started without errors: tell safe-mode.js not to pause giving
   window.KoivikkoAppReady = true;
 })();

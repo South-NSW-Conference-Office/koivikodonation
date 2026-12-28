@@ -2,7 +2,7 @@ import { launch, openPage, sleep } from './cdp.mjs';
 const B = process.env.BASE || 'http://localhost:3001';
 const KEEP = new Set(['Koivikko', 'EN', 'FI', '€ EUR', 'A$ AUD', '$ USD', 'AU', 'US', 'Koivikko Elämäntapa Instituutti sr', '— Emily', '— Mandi',
   'koivikkolife@gmail.com', 'Koivikko Lifestyle Center', 'Terveyskoulukoti Oy', 'Facebook', 'Instagram',
-  'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland:', 'Word & Song:', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
+  'WhatsApp', 'Koivikko Lifestyle Institute', 'ARISE Finland:', 'A Light in the North', '43 min', 'Word & Song:', 'Apple Pay', 'Google Pay', 'you@example.com', 'VISA · MC · AMEX', '1234 1234 1234 1234', 'MM / YY', 'CVC',
   'Australia', 'Finland', 'United States', 'Kenya', 'Philippines', 'Germany', 'New Zealand', 'United Kingdom', 'Join for €25/month', 'English', 'Suomi']);
 // Every text, label, alt and placeholder on the page as it stands (hidden parts included)
 const TEXTS = `const out = new Set(); const add = (v) => { v = (v || '').replace(/\\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(v)) out.add(v); };
